@@ -33,6 +33,7 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 - Notifications : toujours passer par `Notifier` (il supprime les abonnements révoqués). Les clés VAPID vivent en base (`VapidKeys`), rien à configurer. Les relances sont dans `Reminders`, déclenchées par `ReminderWorker` ; `Reminders:Enabled=false` le coupe (tests).
 - Partage : `/s/{jeton}` est la seule route publique avec `/api/health`. Elle sert les balises Open Graph lues par Messenger, puis redirige vers le front. Tout texte saisi par un membre y est échappé.
 - Le service worker est généré par vite-plugin-pwa et charge `web/public/push-sw.js` pour le push. Il n'existe pas en dev : utiliser le build servi par `npm run preview` (voir README).
+- Icônes des membres : sprites 16×16 en pixel art, sources `.pxs` dans `web/assets-src/icons`, PNG dans `web/public/icons`. Les dessiner avec le skill `pixel-art-aseprite`, jamais par génération d'image, et les afficher à un multiple entier de 16 px.
 - `web/src/device.ts` : installation et notifications côté appareil.
 - `web/src/pages` : un écran par fichier. Routage maison par chemin d'URL (`src/router.tsx`), membre courant et client d'API via `useSession()`.
 - `api/Fap.Api.Tests` : tests d'intégration sur une base SQLite temporaire.

@@ -1,13 +1,10 @@
 import type { Member } from './api'
 
-// Emojis provisoires : les vraies icônes arrivent plus tard dans la V1.
-const GLYPHS: Record<string, string> = {
-  pc: '💻',
-  mammoth: '🦣',
-  helmet: '🏍️',
-  grapes: '🍇',
-  parachute: '🪂',
-}
+// Sprites 16×16 en pixel art, sources dans `web/assets-src/icons` (voir le README).
+const SPRITES = new Set(['pc', 'mammoth', 'helmet', 'grapes', 'parachute'])
+
+// Taille affichée : toujours un multiple entier de 16, pour garder des pixels nets.
+const SPRITE_PX = { sm: 16, md: 32, lg: 48 }
 
 /** `on` : dispo ou oui. `maybe` : si besoin. `off` : pris ou non. `unknown` : pas de réponse. */
 export type IconState = 'plain' | 'on' | 'maybe' | 'off' | 'unknown'
@@ -30,7 +27,11 @@ export function MemberIcon({
       aria-label={name}
       title={name}
     >
-      {GLYPHS[icon] ?? '❔'}
+      {SPRITES.has(icon) ? (
+        <img src={`/icons/${icon}.png`} alt="" width={SPRITE_PX[size]} height={SPRITE_PX[size]} />
+      ) : (
+        '?'
+      )}
     </span>
   )
 }

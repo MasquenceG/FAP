@@ -6,6 +6,7 @@ obj/
 node_modules/
 dist/
 dev-dist/
+web/assets-src/icons/build/
 
 # Données et secrets locaux
 *.db

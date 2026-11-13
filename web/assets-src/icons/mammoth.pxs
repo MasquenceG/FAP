@@ -1,0 +1,28 @@
+size 16 16
+scale 16
+palette
+. transparent
+L #b98358
+M #8f5d3d
+m #63402a
+T #f3ead2
+t #cdbf9c
+e #1a1014
+frame f 100
+layer main
+................
+.........LLLL...
+........LMMMML..
+..LLLLLLMMMMMML.
+.LMMMMMMMMMMeMM.
+LMMMMMMMMMMMMMMm
+MMMMMMMMMMMmMMMm
+MMMMMMMMMMMmMmMm
+mMMMMMMMMMmTm.Mm
+mMMMMMMMMMmTT.Mm
+mmMmMmMmMm.tTTMm
+.mMm..mMMm..tTmm
+.mMm..mMMm...mm.
+.mMm..mMMm......
+.mmm..mmmm......
+................

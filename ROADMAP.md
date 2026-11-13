@@ -17,7 +17,7 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 
 - [x] Accès par lien personnel, sans mot de passe
 - [x] Dark mode par défaut, interface mobile d'abord
-- [ ] Vraies icônes des membres à la place des emojis provisoires (le casque de moto n'existe pas en emoji)
+- [x] Icônes des membres en pixel art (16×16) à la place des emojis provisoires
 - [x] Installation guidée de la PWA. Sur iOS, la PWA installée ne partage pas le stockage de Safari : on copie son lien perso avant d'installer, puis on le colle dans l'appli. À valider sur de vrais téléphones.
 - [x] Écran d'accueil « à toi de jouer » : prochaine date calée et actions en attente
 - [x] Calendrier de dispos commun : chaque créneau des 8 prochains week-ends montre les 5 icônes, allumées ou éteintes

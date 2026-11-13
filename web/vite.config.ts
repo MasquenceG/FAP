@@ -21,7 +21,7 @@ export default defineConfig({
         // Ces chemins appartiennent à l'API : le service worker ne doit pas y répondre avec l'appli.
         navigateFallbackDenylist: [/^\/api\//, /^\/s\//],
       },
-      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'logo.svg'],
+      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'logo.svg', 'icons/*.png'],
       manifest: {
         name: 'FAP',
         short_name: 'FAP',

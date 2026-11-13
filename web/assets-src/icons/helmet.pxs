@@ -1,0 +1,29 @@
+size 16 16
+scale 16
+palette
+. transparent
+R #e5484d
+r #a82f3a
+P #ff8a8f
+V #2b3350
+v #7fd4ff
+W #f2f3f7
+k #5a4a52
+frame f 100
+layer main
+................
+.....RRRRR......
+...RRPPRRRRR....
+..RPPRRRRRRRR...
+.RRPRRRRRRRRRR..
+.RRRRRRRRRRRRRR.
+.RRRRRVVVVVVVVV.
+.WWWWVvvVVVVVVV.
+.WWWWVVvVVVVVVV.
+.rRRRRVVVVVVVVr.
+.rRRRRRRRRRRRRr.
+.rrRRRRRRRrrrRr.
+..rrRRRRRRRRRr..
+...kkkkkkkkk....
+................
+................

@@ -238,6 +238,11 @@ button {
   border-radius: 50%;
 }
 
+.member-icon img {
+  display: block;
+  image-rendering: pixelated;
+}
+
 .member-icon--sm {
   width: 28px;
   height: 28px;

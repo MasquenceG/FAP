@@ -6,6 +6,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Ajouté
 
+- Icônes des membres en pixel art (PC, mammouth, casque de moto, grappe de raisin, parachute), à la place des emojis.
 - Notifications push : un nouveau sondage prévient les autres, une date calée prévient tout le monde. Les clés du serveur sont générées toutes seules au premier démarrage.
 - Relances : chaque jour à 18 h, ceux qui n'ont pas répondu à un sondage reçoivent une notification (une par jour au plus, à partir du lendemain). Mur de la honte sur l'accueil.
 - Partage : chaque sondage a un lien public qui affiche un aperçu (titre, état des votes ou date calée) dans Messenger, puis ouvre l'appli. Boutons « Partager dans Messenger » et partage vers une autre appli.
