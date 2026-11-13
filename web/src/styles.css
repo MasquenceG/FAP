@@ -306,18 +306,6 @@ button {
   border-left: 4px solid var(--ok);
 }
 
-.slot--busy {
-  border-left: 4px solid var(--border);
-}
-
-.slot--busy .slot__label {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
-.slot--unknown {
-  border-left: 4px dashed var(--muted);
-}
 
 .slot--picked {
   border-color: var(--accent);

@@ -181,22 +181,6 @@ namespace Fap.Api.Migrations
                     b.ToTable("PushSubscriptions");
                 });
 
-            modelBuilder.Entity("Fap.Api.Data.RecurringAvailability", b =>
-                {
-                    b.Property<int>("MemberId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("Slot")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("IsFree")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("MemberId", "Slot");
-
-                    b.ToTable("RecurringAvailabilities");
-                });
-
             modelBuilder.Entity("Fap.Api.Data.Vote", b =>
                 {
                     b.Property<int>("PollSlotId")
@@ -243,15 +227,6 @@ namespace Fap.Api.Migrations
                 });
 
             modelBuilder.Entity("Fap.Api.Data.PushSubscription", b =>
-                {
-                    b.HasOne("Fap.Api.Data.Member", null)
-                        .WithMany()
-                        .HasForeignKey("MemberId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Fap.Api.Data.RecurringAvailability", b =>
                 {
                     b.HasOne("Fap.Api.Data.Member", null)
                         .WithMany()

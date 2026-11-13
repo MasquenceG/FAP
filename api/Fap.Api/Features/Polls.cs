@@ -284,7 +284,7 @@ public static class PollEndpoints
                     s.Date,
                     s.Part,
                     s.Votes.OrderBy(v => v.MemberId).Select(v => new VoteDto(v.MemberId, v.Answer)).ToList(),
-                    map.Of(me.Id, s.Date, s.Part).Status))
+                    map.Of(me.Id, s.Date, s.Part)))
                 .ToList(),
             PollRules.Missing(poll, memberIds),
             CanManage(poll, me),

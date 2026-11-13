@@ -21,8 +21,8 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 - [x] Installation guidée de la PWA. Sur iOS, la PWA installée ne partage pas le stockage de Safari : on copie son lien perso avant d'installer, puis on le colle dans l'appli. À valider sur de vrais téléphones.
 - [x] Écran d'accueil « à toi de jouer » : prochaine date calée et actions en attente
 - [x] Calendrier de dispos commun : chaque créneau des 8 prochains week-ends montre les 5 icônes, allumées ou éteintes
-- [x] Dispos récurrentes : vendredis et samedis habituellement libres
-- [x] Indispo ponctuelle en un tap (un créneau, ou tout le week-end)
+- [x] Dispo en un tap : un créneau, ou tout le week-end avec le bouton Dispo / Pas dispo
+- Dispos récurrentes : faites puis retirées le 2026-11-13, trop compliquées à l'usage
 - [x] Sondage de date express : vendredi soir, samedi journée, samedi soir, plus créneau libre ; réponse oui / non / si besoin
 - [x] Verrouillage de la date : automatique quand tout le monde a répondu et qu'un créneau réunit 3 présents ; le créateur ou l'admin peut aussi caler sans attendre
 - [x] Meilleures dates à 4 ou à 3 : les créneaux les plus fournis sont présélectionnés à la création du sondage, avec le compte de présents et qui manque

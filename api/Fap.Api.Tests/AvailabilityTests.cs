@@ -29,37 +29,44 @@ public class AvailabilityTests(FapApp app) : IClassFixture<FapApp>
     }
 
     [Fact]
-    public async Task L_habitude_s_applique_et_la_dispo_ponctuelle_l_emporte()
+    public async Task Chacun_declare_ses_dispos_creneau_par_creneau()
     {
         var clients = await app.ClientsAsync();
         var quent = clients["Quent"];
         var quentId = (await quent.GetAsync<MemberDto>("/api/me")).Id;
         var riderId = (await clients["Rider"].GetAsync<MemberDto>("/api/me")).Id;
 
-        (await quent.PutAsync("/api/recurring", new RecurringDto(true, false, null))).EnsureSuccessStatusCode();
-        Assert.Equal(new RecurringDto(true, false, null), await quent.GetAsync<RecurringDto>("/api/recurring"));
-
+        // Tant que personne n'a rien dit, on ne sait pas.
         var calendar = await quent.GetAsync<CalendarDto>("/api/calendar?weeks=4");
         var friday = calendar.Weekends[2].Friday;
         var saturday = friday.AddDays(1);
-        Assert.Equal(Availability.Free, StatusOf(calendar, friday, DayPart.Evening, quentId));
-        Assert.Equal(Availability.Busy, StatusOf(calendar, saturday, DayPart.Day, quentId));
-        Assert.Equal(Availability.Unknown, StatusOf(calendar, saturday, DayPart.Evening, quentId));
-        Assert.Equal(Availability.Unknown, StatusOf(calendar, friday, DayPart.Evening, riderId));
+        Assert.Equal(Availability.Unknown, StatusOf(calendar, friday, DayPart.Evening, quentId));
 
-        // Indispo ponctuelle : ce vendredi-là seulement.
-        var busy = new AvailabilityUpdate([new AvailabilityItem(friday, DayPart.Evening, Availability.Busy)]);
-        Assert.Equal(HttpStatusCode.NoContent, (await quent.PutAsync("/api/availability", busy)).StatusCode);
+        // Tout le week-end d'un coup, puis un créneau retiré à la main.
+        var weekend = new AvailabilityUpdate(
+        [
+            new AvailabilityItem(friday, DayPart.Evening, Availability.Free),
+            new AvailabilityItem(saturday, DayPart.Day, Availability.Free),
+            new AvailabilityItem(saturday, DayPart.Evening, Availability.Free),
+        ]);
+        Assert.Equal(HttpStatusCode.NoContent, (await quent.PutAsync("/api/availability", weekend)).StatusCode);
+        var busy = new AvailabilityUpdate([new AvailabilityItem(saturday, DayPart.Day, Availability.Busy)]);
+        (await quent.PutAsync("/api/availability", busy)).EnsureSuccessStatusCode();
 
         calendar = await quent.GetAsync<CalendarDto>("/api/calendar?weeks=4");
-        Assert.Equal(Availability.Busy, StatusOf(calendar, friday, DayPart.Evening, quentId));
-        Assert.Equal(Availability.Free, StatusOf(calendar, friday.AddDays(7), DayPart.Evening, quentId));
+        Assert.Equal(Availability.Free, StatusOf(calendar, friday, DayPart.Evening, quentId));
+        Assert.Equal(Availability.Busy, StatusOf(calendar, saturday, DayPart.Day, quentId));
+        Assert.Equal(Availability.Free, StatusOf(calendar, saturday, DayPart.Evening, quentId));
 
-        // Effacer la dispo ponctuelle rend la main à l'habitude.
+        // Ça ne vaut que pour ce week-end-là, et que pour lui.
+        Assert.Equal(Availability.Unknown, StatusOf(calendar, friday.AddDays(7), DayPart.Evening, quentId));
+        Assert.Equal(Availability.Unknown, StatusOf(calendar, friday, DayPart.Evening, riderId));
+
+        // Effacer une dispo la rend inconnue.
         var clear = new AvailabilityUpdate([new AvailabilityItem(friday, DayPart.Evening, null)]);
         (await quent.PutAsync("/api/availability", clear)).EnsureSuccessStatusCode();
         calendar = await quent.GetAsync<CalendarDto>("/api/calendar?weeks=4");
-        Assert.Equal(Availability.Free, StatusOf(calendar, friday, DayPart.Evening, quentId));
+        Assert.Equal(Availability.Unknown, StatusOf(calendar, friday, DayPart.Evening, quentId));
     }
 
     [Fact]

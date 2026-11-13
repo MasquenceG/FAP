@@ -7,23 +7,7 @@ public enum DayPart
     Evening,
 }
 
-/// <summary>Les trois créneaux habituels d'un week-end.</summary>
-public enum WeeklySlot
-{
-    FriEvening,
-    SatDay,
-    SatEvening,
-}
-
-/// <summary>Habitude d'un membre : « le vendredi soir, je suis en général libre (ou pris) ».</summary>
-public class RecurringAvailability
-{
-    public int MemberId { get; set; }
-    public WeeklySlot Slot { get; set; }
-    public bool IsFree { get; set; }
-}
-
-/// <summary>Dispo ponctuelle d'un membre sur un créneau précis. Elle l'emporte sur l'habitude.</summary>
+/// <summary>Dispo déclarée par un membre sur un créneau précis. Sans ligne, on ne sait pas.</summary>
 public class AvailabilityOverride
 {
     public int MemberId { get; set; }

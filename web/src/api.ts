@@ -23,7 +23,6 @@ export interface SlotRef {
 export interface SlotStatus {
   memberId: number
   status: Availability
-  overridden: boolean
 }
 
 export interface CalendarSlot extends SlotRef {
@@ -33,13 +32,6 @@ export interface CalendarSlot extends SlotRef {
 export interface Weekend {
   friday: string
   slots: CalendarSlot[]
-}
-
-/** Habitudes d'un membre ; `null` = pas encore renseigné. */
-export interface Recurring {
-  friEvening: boolean | null
-  satDay: boolean | null
-  satEvening: boolean | null
 }
 
 export interface PollSlot extends SlotRef {
@@ -89,8 +81,6 @@ export function createApi(key: string) {
     links: () => get<MemberLink[]>('/admin/links'),
 
     calendar: (weeks: number) => get<{ weekends: Weekend[] }>(`/calendar?weeks=${weeks}`).then((c) => c.weekends),
-    recurring: () => get<Recurring>('/recurring'),
-    setRecurring: (recurring: Recurring) => request<Recurring>(key, 'PUT', '/recurring', recurring),
     setAvailability: (items: (SlotRef & { status: Availability })[]) =>
       request<void>(key, 'PUT', '/availability', { items }),
 

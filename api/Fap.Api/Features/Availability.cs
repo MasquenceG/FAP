@@ -11,54 +11,25 @@ public enum Availability
     Busy,
 }
 
-/// <summary>Dispos de tous les membres sur une période : la dispo ponctuelle l'emporte sur l'habitude.</summary>
+/// <summary>Dispos déclarées par les membres sur une période. Un créneau jamais renseigné reste inconnu.</summary>
 public class AvailabilityMap
 {
-    private readonly Dictionary<(int MemberId, WeeklySlot Slot), bool> _recurring;
-    private readonly Dictionary<(int MemberId, DateOnly Date, DayPart Part), bool> _overrides;
+    private readonly Dictionary<(int MemberId, DateOnly Date, DayPart Part), bool> _declared;
 
-    private AvailabilityMap(
-        Dictionary<(int, WeeklySlot), bool> recurring,
-        Dictionary<(int, DateOnly, DayPart), bool> overrides)
-    {
-        _recurring = recurring;
-        _overrides = overrides;
-    }
+    private AvailabilityMap(Dictionary<(int, DateOnly, DayPart), bool> declared) => _declared = declared;
 
-    public static async Task<AvailabilityMap> LoadAsync(FapDb db, DateOnly from, DateOnly to)
-    {
-        var recurring = await db.RecurringAvailabilities.AsNoTracking()
-            .ToDictionaryAsync(r => (r.MemberId, r.Slot), r => r.IsFree);
-        var overrides = await db.AvailabilityOverrides.AsNoTracking()
+    public static async Task<AvailabilityMap> LoadAsync(FapDb db, DateOnly from, DateOnly to) =>
+        new(await db.AvailabilityOverrides.AsNoTracking()
             .Where(o => o.Date >= from && o.Date <= to)
-            .ToDictionaryAsync(o => (o.MemberId, o.Date, o.Part), o => o.IsFree);
-        return new AvailabilityMap(recurring, overrides);
-    }
+            .ToDictionaryAsync(o => (o.MemberId, o.Date, o.Part), o => o.IsFree));
 
-    public (Availability Status, bool Overridden) Of(int memberId, DateOnly date, DayPart part)
-    {
-        if (_overrides.TryGetValue((memberId, date, part), out var overridden))
-        {
-            return (ToStatus(overridden), true);
-        }
-
-        return WeeklySlotOf(date, part) is { } slot && _recurring.TryGetValue((memberId, slot), out var usual)
-            ? (ToStatus(usual), false)
-            : (Availability.Unknown, false);
-    }
-
-    public static WeeklySlot? WeeklySlotOf(DateOnly date, DayPart part) => (date.DayOfWeek, part) switch
-    {
-        (DayOfWeek.Friday, DayPart.Evening) => WeeklySlot.FriEvening,
-        (DayOfWeek.Saturday, DayPart.Day) => WeeklySlot.SatDay,
-        (DayOfWeek.Saturday, DayPart.Evening) => WeeklySlot.SatEvening,
-        _ => null,
-    };
-
-    private static Availability ToStatus(bool isFree) => isFree ? Availability.Free : Availability.Busy;
+    public Availability Of(int memberId, DateOnly date, DayPart part) =>
+        !_declared.TryGetValue((memberId, date, part), out var isFree) ? Availability.Unknown
+        : isFree ? Availability.Free
+        : Availability.Busy;
 }
 
-public record SlotStatusDto(int MemberId, Availability Status, bool Overridden);
+public record SlotStatusDto(int MemberId, Availability Status);
 
 public record SlotDto(DateOnly Date, DayPart Part, IReadOnlyList<SlotStatusDto> Statuses);
 
@@ -66,10 +37,7 @@ public record WeekendDto(DateOnly Friday, IReadOnlyList<SlotDto> Slots);
 
 public record CalendarDto(IReadOnlyList<WeekendDto> Weekends);
 
-/// <summary>Habitudes d'un membre. <c>null</c> = pas encore renseigné.</summary>
-public record RecurringDto(bool? FriEvening, bool? SatDay, bool? SatEvening);
-
-/// <summary><c>Status</c> absent ou inconnu : on efface la dispo ponctuelle et l'habitude reprend la main.</summary>
+/// <summary><c>Status</c> absent ou inconnu : on efface la dispo déclarée.</summary>
 public record AvailabilityItem(DateOnly Date, DayPart Part, Availability? Status);
 
 public record AvailabilityUpdate(List<AvailabilityItem> Items);
@@ -81,8 +49,6 @@ public static class AvailabilityEndpoints
     public static void MapAvailability(this RouteGroupBuilder api)
     {
         api.MapGet("/calendar", GetCalendar);
-        api.MapGet("/recurring", GetRecurring);
-        api.MapPut("/recurring", PutRecurring);
         api.MapPut("/availability", PutAvailability);
     }
 
@@ -104,11 +70,7 @@ public static class AvailabilityEndpoints
                     .Select(slot => new SlotDto(
                         slot.Date,
                         slot.Part,
-                        memberIds.Select(id =>
-                        {
-                            var (status, overridden) = map.Of(id, slot.Date, slot.Part);
-                            return new SlotStatusDto(id, status, overridden);
-                        }).ToList()))
+                        memberIds.Select(id => new SlotStatusDto(id, map.Of(id, slot.Date, slot.Part))).ToList()))
                     .ToList()))
             .ToList();
 
@@ -128,49 +90,6 @@ public static class AvailabilityEndpoints
         (friday.AddDays(1), DayPart.Day),
         (friday.AddDays(1), DayPart.Evening),
     ];
-
-    private static async Task<RecurringDto> GetRecurring(HttpContext http, FapDb db)
-    {
-        var me = MemberFilter.Current(http).Id;
-        var mine = await db.RecurringAvailabilities.AsNoTracking()
-            .Where(r => r.MemberId == me)
-            .ToDictionaryAsync(r => r.Slot, r => (bool?)r.IsFree);
-        return new RecurringDto(
-            mine.GetValueOrDefault(WeeklySlot.FriEvening),
-            mine.GetValueOrDefault(WeeklySlot.SatDay),
-            mine.GetValueOrDefault(WeeklySlot.SatEvening));
-    }
-
-    private static async Task<RecurringDto> PutRecurring(RecurringDto body, HttpContext http, FapDb db)
-    {
-        var me = MemberFilter.Current(http).Id;
-        var existing = await db.RecurringAvailabilities.Where(r => r.MemberId == me).ToListAsync();
-
-        foreach (var (slot, isFree) in new[]
-                 {
-                     (WeeklySlot.FriEvening, body.FriEvening),
-                     (WeeklySlot.SatDay, body.SatDay),
-                     (WeeklySlot.SatEvening, body.SatEvening),
-                 })
-        {
-            var row = existing.FirstOrDefault(r => r.Slot == slot);
-            if (isFree is null)
-            {
-                if (row is not null) db.Remove(row);
-            }
-            else if (row is null)
-            {
-                db.Add(new RecurringAvailability { MemberId = me, Slot = slot, IsFree = isFree.Value });
-            }
-            else
-            {
-                row.IsFree = isFree.Value;
-            }
-        }
-
-        await db.SaveChangesAsync();
-        return body;
-    }
 
     private static async Task<IResult> PutAvailability(AvailabilityUpdate body, HttpContext http, FapDb db, Clock clock)
     {

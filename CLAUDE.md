@@ -13,7 +13,7 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 - **Invités** : les +1 n'ont pas d'accès et ne votent pas ; c'est le membre qui les invite qui les déclare.
 - **Seuils** : une soirée est validée à partir de 3 membres présents (invités non comptés), un voyage à partir de 4.
 - **Créneaux** : vendredi soir, samedi journée (dès midi), samedi soir, plus créneau libre.
-- **Dispos** : la dispo ponctuelle d'un créneau l'emporte sur l'habitude ; sans l'une ni l'autre, la dispo est inconnue (ni libre ni pris).
+- **Dispos** : chacun se déclare dispo créneau par créneau, ou par week-end entier. Pas d'habitudes récurrentes : elles ont été retirées car jugées trop compliquées. Un créneau jamais touché reste inconnu (ni libre ni pris) pour les autres.
 - **Sondage de date** : présents = « oui » + « si besoin ». Quand les 5 ont répondu à tous les créneaux, le meilleur (le plus de « oui », puis de « si besoin », puis le plus proche) est calé s'il réunit 3 présents. Le créateur ou l'admin peut caler avant, ou annuler. La règle vit dans `PollRules` (API) et est reprise dans `web/src/polls.ts` pour l'affichage.
 - **Relances** : une par jour au maximum.
 - **Interface** : PWA mobile d'abord, dark mode par défaut, textes en français, tutoiement, humour de potes.

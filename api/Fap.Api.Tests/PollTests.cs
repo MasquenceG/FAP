@@ -117,7 +117,13 @@ public class PollTests(FapApp app) : IClassFixture<FapApp>
     public async Task Le_sondage_rappelle_ma_dispo_sur_chaque_creneau()
     {
         var clients = await app.ClientsAsync();
-        (await clients["Kiki"].PutAsync("/api/recurring", new RecurringDto(true, null, false))).EnsureSuccessStatusCode();
+        var friday = FapApp.FutureFriday(5);
+        var dispos = new AvailabilityUpdate(
+        [
+            new AvailabilityItem(friday, DayPart.Evening, Availability.Free),
+            new AvailabilityItem(friday.AddDays(1), DayPart.Evening, Availability.Busy),
+        ]);
+        (await clients["Kiki"].PutAsync("/api/availability", dispos)).EnsureSuccessStatusCode();
         var poll = await CreateAsync("Rider", weeks: 5);
 
         var forKiki = await clients["Kiki"].GetAsync<PollDto>($"/api/polls/{poll.Id}");

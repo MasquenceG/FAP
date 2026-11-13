@@ -5,7 +5,6 @@ namespace Fap.Api.Data;
 public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
 {
     public DbSet<Member> Members => Set<Member>();
-    public DbSet<RecurringAvailability> RecurringAvailabilities => Set<RecurringAvailability>();
     public DbSet<AvailabilityOverride> AvailabilityOverrides => Set<AvailabilityOverride>();
     public DbSet<Poll> Polls => Set<Poll>();
     public DbSet<PollSlot> PollSlots => Set<PollSlot>();
@@ -22,12 +21,6 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
             member.Property(m => m.AccessKey).HasMaxLength(100);
             member.HasIndex(m => m.Name).IsUnique();
             member.HasIndex(m => m.AccessKey).IsUnique();
-        });
-
-        modelBuilder.Entity<RecurringAvailability>(recurring =>
-        {
-            recurring.HasKey(r => new { r.MemberId, r.Slot });
-            recurring.HasOne<Member>().WithMany().HasForeignKey(r => r.MemberId);
         });
 
         modelBuilder.Entity<AvailabilityOverride>(over =>

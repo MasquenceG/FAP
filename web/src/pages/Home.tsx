@@ -11,7 +11,6 @@ import { InstallCard, NotificationsCard } from './DeviceCards'
 export function HomePage() {
   const { api, me, members } = useSession()
   const polls = useLoad(() => api.polls())
-  const recurring = useLoad(() => api.recurring())
   const links = useLoad(() => (me.isAdmin ? api.links() : Promise.resolve([])))
 
   const open = polls.data?.filter((poll) => poll.status === 'open') ?? []
@@ -19,8 +18,7 @@ export function HomePage() {
   const waiting = open.filter((poll) => !poll.missingMemberIds.includes(me.id))
   const next = polls.data?.find((poll) => poll.status === 'locked')
   const nextSlot = next && lockedSlot(next)
-  const noHabits = recurring.data !== null && Object.values(recurring.data).every((value) => value === null)
-  const upToDate = polls.data !== null && toAnswer.length === 0 && !noHabits
+  const upToDate = polls.data !== null && toAnswer.length === 0
 
   return (
     <>
@@ -48,12 +46,6 @@ export function HomePage() {
 
       <section className="card">
         <h3>À toi de jouer</h3>
-        {noHabits && (
-          <Link to="/dispos" className="todo">
-            <span>Dis quand tu es libre en général</span>
-            <span aria-hidden="true">›</span>
-          </Link>
-        )}
         {toAnswer.map((poll) => (
           <Link key={poll.id} to={`/sondages/${poll.id}`} className="todo">
             <span>Réponds au sondage « {poll.title} »</span>
