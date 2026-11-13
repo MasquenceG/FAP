@@ -1,5 +1,7 @@
+using System.Security.Cryptography;
 using Fap.Api.Auth;
 using Fap.Api.Data;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Fap.Api.Features;
@@ -72,7 +74,9 @@ public record PollDto(
     int? LockedSlotId,
     IReadOnlyList<PollSlotDto> Slots,
     IReadOnlyList<int> MissingMemberIds,
-    bool CanManage);
+    bool CanManage,
+    DateTime CreatedAtUtc,
+    string ShareUrl);
 
 public static class PollEndpoints
 {
@@ -90,6 +94,27 @@ public static class PollEndpoints
 
     private static IQueryable<Poll> WithVotes(this IQueryable<Poll> polls) =>
         polls.Include(p => p.Slots).ThenInclude(s => s.Votes);
+
+    private static string NewShareToken() => WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(12));
+
+    /// <summary>Donne un lien de partage aux sondages créés avant que la fonction existe.</summary>
+    public static async Task EnsureShareTokensAsync(FapDb db)
+    {
+        foreach (var poll in await db.Polls.Where(p => p.ShareToken == "").ToListAsync())
+        {
+            poll.ShareToken = NewShareToken();
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    private static Task NotifyLockedAsync(Poll poll, int actorId, IEnumerable<int> memberIds, Notifier notifier)
+    {
+        var slot = poll.Slots.Single(s => s.Id == poll.LockedSlotId);
+        return notifier.NotifyAsync(
+            memberIds.Where(id => id != actorId),
+            new PushMessage($"C'est calé : {poll.Title}", Fr.Capitalize(Fr.Slot(slot.Date, slot.Part)), $"/sondages/{poll.Id}"));
+    }
 
     /// <summary>Les sondages en cours et les dates calées à venir, du plus proche au plus lointain.</summary>
     private static async Task<IEnumerable<PollDto>> List(HttpContext http, FapDb db, Clock clock)
@@ -115,7 +140,7 @@ public static class PollEndpoints
         return poll is null ? Results.NotFound() : Results.Ok((await ToDtos([poll], http, db)).Single());
     }
 
-    private static async Task<IResult> Create(CreatePoll body, HttpContext http, FapDb db, Clock clock)
+    private static async Task<IResult> Create(CreatePoll body, HttpContext http, FapDb db, Clock clock, Notifier notifier)
     {
         var title = body.Title?.Trim();
         var slots = body.Slots?.Distinct().ToList();
@@ -131,12 +156,14 @@ public static class PollEndpoints
             return Results.BadRequest(new { error = $"Il faut entre 1 et {MaxSlots} créneaux à venir." });
         }
 
+        var creator = MemberFilter.Current(http);
         var poll = new Poll
         {
             Title = title,
-            CreatedById = MemberFilter.Current(http).Id,
+            CreatedById = creator.Id,
             CreatedAtUtc = clock.UtcNow,
             Status = PollStatus.Open,
+            ShareToken = NewShareToken(),
             Slots = slots.OrderBy(s => s.Date).ThenBy(s => s.Part)
                 .Select(s => new PollSlot { Date = s.Date, Part = s.Part })
                 .ToList(),
@@ -144,10 +171,17 @@ public static class PollEndpoints
         db.Polls.Add(poll);
         await db.SaveChangesAsync();
 
+        await notifier.NotifyAsync(
+            (await MemberIds(db)).Where(id => id != creator.Id),
+            new PushMessage(
+                $"Nouveau sondage : {poll.Title}",
+                $"{creator.Name} propose {poll.Slots.Count} créneau{(poll.Slots.Count > 1 ? "x" : "")}. À toi de voter.",
+                $"/sondages/{poll.Id}"));
+
         return Results.Created($"/api/polls/{poll.Id}", (await ToDtos([poll], http, db)).Single());
     }
 
-    private static async Task<IResult> Vote(int id, VotesUpdate body, HttpContext http, FapDb db)
+    private static async Task<IResult> Vote(int id, VotesUpdate body, HttpContext http, FapDb db, Notifier notifier)
     {
         var poll = await db.Polls.WithVotes().FirstOrDefaultAsync(p => p.Id == id);
         if (poll is null) return Results.NotFound();
@@ -180,13 +214,19 @@ public static class PollEndpoints
             }
         }
 
-        PollRules.TryAutoLock(poll, await MemberIds(db));
+        var memberIds = await MemberIds(db);
+        PollRules.TryAutoLock(poll, memberIds);
         await db.SaveChangesAsync();
+        if (poll.Status == PollStatus.Locked)
+        {
+            await NotifyLockedAsync(poll, me, memberIds, notifier);
+        }
+
         return Results.Ok((await ToDtos([poll], http, db)).Single());
     }
 
     /// <summary>Le créateur ou l'admin peut caler une date sans attendre les retardataires.</summary>
-    private static async Task<IResult> LockManually(int id, LockPoll body, HttpContext http, FapDb db)
+    private static async Task<IResult> LockManually(int id, LockPoll body, HttpContext http, FapDb db, Notifier notifier)
     {
         var poll = await db.Polls.WithVotes().FirstOrDefaultAsync(p => p.Id == id);
         if (poll is null) return Results.NotFound();
@@ -204,6 +244,7 @@ public static class PollEndpoints
 
         PollRules.Lock(poll, slot);
         await db.SaveChangesAsync();
+        await NotifyLockedAsync(poll, MemberFilter.Current(http).Id, await MemberIds(db), notifier);
         return Results.Ok((await ToDtos([poll], http, db)).Single());
     }
 
@@ -246,6 +287,8 @@ public static class PollEndpoints
                     map.Of(me.Id, s.Date, s.Part).Status))
                 .ToList(),
             PollRules.Missing(poll, memberIds),
-            CanManage(poll, me))).ToList();
+            CanManage(poll, me),
+            DateTime.SpecifyKind(poll.CreatedAtUtc, DateTimeKind.Utc),
+            $"{http.Request.Scheme}://{http.Request.Host}/s/{poll.ShareToken}")).ToList();
     }
 }

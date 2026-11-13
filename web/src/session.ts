@@ -17,3 +17,17 @@ export function loadKey(): string | null {
 export function forgetKey(): void {
   localStorage.removeItem(STORAGE_KEY)
 }
+
+/**
+ * Enregistre une clé collée à la main : le lien complet ou la clé seule. Sert sur iPhone, où
+ * l'appli installée ne partage pas le stockage de Safari et ne peut pas recevoir le lien.
+ */
+export function saveKeyFromText(text: string): boolean {
+  const trimmed = text.trim()
+  const key = /#k=([\w-]+)/.exec(trimmed)?.[1] ?? (/^[\w-]{20,}$/.test(trimmed) ? trimmed : null)
+  if (!key) return false
+  localStorage.setItem(STORAGE_KEY, key)
+  return true
+}
+
+export const personalLink = (key: string) => `${window.location.origin}/#k=${key}`

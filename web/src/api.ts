@@ -57,6 +57,9 @@ export interface Poll {
   slots: PollSlot[]
   missingMemberIds: number[]
   canManage: boolean
+  createdAtUtc: string
+  /** Lien public à partager : Messenger en tire un aperçu, puis il renvoie vers l'appli. */
+  shareUrl: string
 }
 
 export class UnauthorizedError extends Error {}
@@ -98,6 +101,9 @@ export function createApi(key: string) {
       request<Poll>(key, 'PUT', `/polls/${pollId}/votes`, { votes: [{ slotId, answer }] }),
     lockPoll: (pollId: number, slotId: number) => request<Poll>(key, 'POST', `/polls/${pollId}/lock`, { slotId }),
     cancelPoll: (pollId: number) => request<void>(key, 'DELETE', `/polls/${pollId}`),
+
+    pushKey: () => get<{ publicKey: string }>('/push/key').then((k) => k.publicKey),
+    subscribePush: (subscription: PushSubscriptionJSON) => request<void>(key, 'POST', '/push/subscriptions', subscription),
   }
 }
 

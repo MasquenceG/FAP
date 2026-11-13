@@ -1,11 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createApi, UnauthorizedError } from './api'
 import { DisposPage } from './pages/Dispos'
 import { HomePage } from './pages/Home'
 import { NewPollPage } from './pages/NewPoll'
 import { PollPage } from './pages/PollPage'
 import { Link, usePath } from './router'
-import { forgetKey, loadKey } from './session'
+import { forgetKey, loadKey, saveKeyFromText } from './session'
 import { SessionContext, type Session } from './session-context'
 
 type State =
@@ -21,7 +21,7 @@ async function load(): Promise<State> {
   const api = createApi(key)
   try {
     const [me, members] = await Promise.all([api.me(), api.members()])
-    return { status: 'ready', session: { me, members, api } }
+    return { status: 'ready', session: { key, me, members, api } }
   } catch (error) {
     if (error instanceof UnauthorizedError) {
       forgetKey()
@@ -33,6 +33,8 @@ async function load(): Promise<State> {
 
 export function App() {
   const [state, setState] = useState<State>({ status: 'loading' })
+  // Incrémenté quand une clé vient d'être collée à la main, pour relancer l'identification.
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -48,7 +50,7 @@ export function App() {
       cancelled = true
       window.removeEventListener('hashchange', refresh)
     }
-  }, [])
+  }, [attempt])
 
   return (
     <div className="app">
@@ -58,12 +60,18 @@ export function App() {
       </header>
       {state.status === 'loading' && <p className="muted">Ça charge…</p>}
       {state.status === 'no-key' && (
-        <Notice title="Il te faut ton lien perso">
-          Ici on n'entre pas avec un mot de passe. Demande ton lien à Masquence et ouvre-le sur ce téléphone.
-        </Notice>
+        <>
+          <Notice title="Il te faut ton lien perso">
+            Ici on n'entre pas avec un mot de passe. Demande ton lien à Masquence et ouvre-le sur ce téléphone.
+          </Notice>
+          <PasteLink onSaved={() => setAttempt((n) => n + 1)} />
+        </>
       )}
       {state.status === 'bad-key' && (
-        <Notice title="Ce lien ne marche plus">Demande un nouveau lien à Masquence.</Notice>
+        <>
+          <Notice title="Ce lien ne marche plus">Demande un nouveau lien à Masquence.</Notice>
+          <PasteLink onSaved={() => setAttempt((n) => n + 1)} />
+        </>
       )}
       {state.status === 'error' && <Notice title="Le serveur boude">Réessaie dans un instant.</Notice>}
       {state.status === 'ready' && (
@@ -81,6 +89,40 @@ function Notice({ title, children }: { title: string; children: ReactNode }) {
       <h2>{title}</h2>
       <p className="muted">{children}</p>
     </section>
+  )
+}
+
+/** Pour l'appli installée sur iPhone, qui ne peut pas recevoir le lien : on le colle. */
+function PasteLink({ onSaved }: { onSaved: () => void }) {
+  const [text, setText] = useState('')
+  const [invalid, setInvalid] = useState(false)
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (saveKeyFromText(text)) onSaved()
+    else setInvalid(true)
+  }
+
+  return (
+    <form className="card" onSubmit={submit}>
+      <label className="field">
+        <span>Tu as déjà ton lien ? Colle-le ici.</span>
+        <input
+          value={text}
+          placeholder="https://…/#k=…"
+          autoCapitalize="off"
+          autoCorrect="off"
+          onChange={(event) => {
+            setText(event.target.value)
+            setInvalid(false)
+          }}
+        />
+      </label>
+      {invalid && <p className="error">Ça ne ressemble pas à un lien perso.</p>}
+      <button type="submit" className="button button--primary" disabled={text.trim() === ''}>
+        Entrer
+      </button>
+    </form>
   )
 }
 

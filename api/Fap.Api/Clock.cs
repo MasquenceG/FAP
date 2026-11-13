@@ -5,7 +5,13 @@ public class Clock(TimeProvider time)
 {
     private static readonly TimeZoneInfo Paris = TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris");
 
-    public DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time.GetUtcNow(), Paris).DateTime);
+    public DateTime ParisNow => TimeZoneInfo.ConvertTime(time.GetUtcNow(), Paris).DateTime;
+
+    public DateOnly Today => DateOnly.FromDateTime(ParisNow);
+
+    /// <summary>Le jour, à Paris, d'un instant enregistré en UTC.</summary>
+    public static DateOnly ParisDate(DateTime utc) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Paris));
 
     public DateTime UtcNow => time.GetUtcNow().UtcDateTime;
 }

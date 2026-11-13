@@ -10,6 +10,8 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
     public DbSet<Poll> Polls => Set<Poll>();
     public DbSet<PollSlot> PollSlots => Set<PollSlot>();
     public DbSet<Vote> Votes => Set<Vote>();
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+    public DbSet<AppSetting> AppSettings => Set<AppSetting>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -39,6 +41,21 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
             poll.Property(p => p.Title).HasMaxLength(60);
             poll.HasOne<Member>().WithMany().HasForeignKey(p => p.CreatedById);
             poll.HasMany(p => p.Slots).WithOne().HasForeignKey(s => s.PollId);
+            poll.Property(p => p.ShareToken).HasMaxLength(50);
+            poll.HasIndex(p => p.ShareToken);
+        });
+
+        modelBuilder.Entity<PushSubscription>(push =>
+        {
+            push.Property(p => p.Endpoint).HasMaxLength(1000);
+            push.HasIndex(p => p.Endpoint).IsUnique();
+            push.HasOne<Member>().WithMany().HasForeignKey(p => p.MemberId);
+        });
+
+        modelBuilder.Entity<AppSetting>(setting =>
+        {
+            setting.HasKey(s => s.Key);
+            setting.Property(s => s.Key).HasMaxLength(100);
         });
 
         modelBuilder.Entity<PollSlot>(slot =>

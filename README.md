@@ -19,7 +19,7 @@ Ce n'est pas une messagerie : le groupe garde Messenger, et l'outil y partage de
 
 ## État
 
-Le cœur de la V1 tourne en local : dispos de chacun, sondages de date et date calée automatiquement. Rien n'est encore déployé. Restent à faire pour la V1 : notifications et relances, partage vers Messenger, écran d'installation, vraies icônes.
+La V1 tourne en local : dispos de chacun, sondages de date, date calée automatiquement, notifications et relances, partage vers Messenger, installation guidée. Rien n'est encore déployé : les notifications, l'aperçu Messenger et l'installation restent à valider sur de vrais téléphones. Il manque les vraies icônes des membres.
 
 - [ROADMAP.md](ROADMAP.md) : ce qui sera construit, version par version.
 - [BRAINSTORM.md](BRAINSTORM.md) : le détail des décisions de cadrage.
@@ -59,6 +59,12 @@ Vérifier et builder le front :
 
 ```bash
 docker compose run --rm web npm run build
+```
+
+Servir le build de production à la place du serveur de dev, pour tester le service worker et les notifications (arrête d'abord le front avec `docker compose stop web`) :
+
+```bash
+docker compose run --rm --service-ports web sh -c "npm install && npm run build && npm run preview"
 ```
 
 Créer une migration de base après un changement de modèle (remplace `NomDeLaMigration`) :

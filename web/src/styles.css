@@ -368,6 +368,30 @@ button {
   color: var(--danger);
 }
 
+.button--messenger {
+  flex: 1;
+  color: #fff;
+  background: #0084ff;
+  border-color: #0084ff;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.steps li > .button {
+  display: flex;
+  margin-top: 6px;
+}
+
+.row small {
+  font-weight: 400;
+}
+
 .segmented {
   flex: none;
   display: flex;

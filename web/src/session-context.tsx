@@ -2,6 +2,8 @@ import { createContext, useContext } from 'react'
 import type { Api, Member } from './api'
 
 export interface Session {
+  /** Clé du lien personnel du membre connecté. */
+  key: string
   me: Member
   members: Member[]
   api: Api

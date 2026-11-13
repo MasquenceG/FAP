@@ -1,6 +1,7 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { Answer, Availability, Poll, PollSlot } from '../api'
 import { slotLabel } from '../dates'
+import { isMobile } from '../device'
 import { useLoad } from '../hooks'
 import { IconRow, MemberIcon } from '../MemberIcon'
 import { attendees, bestSlot, lockedSlot, MIN_ATTENDEES, voteState } from '../polls'
@@ -51,6 +52,7 @@ export function PollPage({ id }: { id: number }) {
       </div>
 
       <Status poll={poll} />
+      {poll.status !== 'cancelled' && <Share poll={poll} />}
 
       {poll.slots.map((slot) => {
         const mine = slot.votes.find((v) => v.memberId === me.id)?.answer
@@ -105,6 +107,34 @@ export function PollPage({ id }: { id: number }) {
         </button>
       )}
     </>
+  )
+}
+
+/** Le lien partagé affiche un aperçu du sondage dans la conversation, puis ouvre l'appli. */
+function Share({ poll }: { poll: Poll }) {
+  const [copied, setCopied] = useState(false)
+
+  async function shareElsewhere() {
+    if (navigator.share) {
+      // L'utilisateur peut refermer la feuille de partage : ce n'est pas une erreur.
+      await navigator.share({ title: poll.title, url: poll.shareUrl }).catch(() => {})
+    } else {
+      await navigator.clipboard.writeText(poll.shareUrl)
+      setCopied(true)
+    }
+  }
+
+  return (
+    <div className="row">
+      {isMobile() && (
+        <a className="button button--messenger" href={`fb-messenger://share/?link=${encodeURIComponent(poll.shareUrl)}`}>
+          Partager dans Messenger
+        </a>
+      )}
+      <button type="button" className="button" onClick={shareElsewhere}>
+        {copied ? 'Lien copié' : isMobile() ? 'Autre' : 'Copier le lien de partage'}
+      </button>
+    </div>
   )
 }
 

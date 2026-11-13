@@ -6,6 +6,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Ajouté
 
+- Notifications push : un nouveau sondage prévient les autres, une date calée prévient tout le monde. Les clés du serveur sont générées toutes seules au premier démarrage.
+- Relances : chaque jour à 18 h, ceux qui n'ont pas répondu à un sondage reçoivent une notification (une par jour au plus, à partir du lendemain). Mur de la honte sur l'accueil.
+- Partage : chaque sondage a un lien public qui affiche un aperçu (titre, état des votes ou date calée) dans Messenger, puis ouvre l'appli. Boutons « Partager dans Messenger » et partage vers une autre appli.
+- Installation : carte « Installe l'appli » (bouton sur Android, marche à suivre sur iPhone) et champ pour coller son lien perso dans l'appli installée.
 - Dispos : habitudes par créneau (vendredi soir, samedi journée, samedi soir), dispo ponctuelle en un tap, bouton « Pas dispo » pour tout un week-end, calendrier commun des 8 prochains week-ends.
 - Sondages de date : création avec les meilleurs créneaux présélectionnés, vote oui / si besoin / non, date calée automatiquement dès que tout le monde a répondu et qu'un créneau réunit 3 présents. Le créateur ou l'admin peut caler ou annuler.
 - Accueil « à toi de jouer » : prochaine date calée, sondages à répondre, sondages en attente des autres.

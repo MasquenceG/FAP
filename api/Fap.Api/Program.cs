@@ -4,6 +4,7 @@ using Fap.Api;
 using Fap.Api.Auth;
 using Fap.Api.Data;
 using Fap.Api.Features;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +22,24 @@ var publicUrl = (builder.Configuration["App:PublicUrl"] ?? "http://localhost:517
 builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy =>
     policy.WithOrigins(publicUrl).AllowAnyMethod().AllowAnyHeader()));
 
+builder.Services.AddSingleton<VapidKeys>();
+builder.Services.AddSingleton<IPushSender, WebPushSender>();
+builder.Services.AddScoped<Notifier>();
+builder.Services.AddScoped<Reminders>();
+if (builder.Configuration.GetValue("Reminders:Enabled", true))
+{
+    builder.Services.AddHostedService<ReminderWorker>();
+}
+
+// En production l'API est derrière le proxy de Container Apps : on lui fait confiance pour
+// le schéma et l'hôte d'origine, qui servent à construire les liens de partage.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -28,6 +47,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<FapDb>();
     await db.Database.MigrateAsync();
     await Seed.EnsureMembersAsync(db, app.Configuration["App:AdminKey"]);
+    await app.Services.GetRequiredService<VapidKeys>().LoadAsync(db);
+    await PollEndpoints.EnsureShareTokensAsync(db);
 
     if (app.Environment.IsDevelopment())
     {
@@ -38,7 +59,10 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
+app.UseForwardedHeaders();
 app.UseCors();
+
+app.MapShare(publicUrl);
 
 var api = app.MapGroup("/api");
 
@@ -58,6 +82,7 @@ members.MapGet("/admin/links", async (FapDb db) =>
 
 members.MapAvailability();
 members.MapPolls();
+members.MapPush();
 
 app.Run();
 

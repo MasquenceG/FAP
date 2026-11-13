@@ -17,6 +17,21 @@ namespace Fap.Api.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("Fap.Api.Data.AppSetting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("AppSettings");
+                });
+
             modelBuilder.Entity("Fap.Api.Data.AvailabilityOverride", b =>
                 {
                     b.Property<int>("MemberId")
@@ -55,6 +70,9 @@ namespace Fap.Api.Migrations
                     b.Property<bool>("IsAdmin")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateOnly?>("LastRemindedOn")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -86,6 +104,11 @@ namespace Fap.Api.Migrations
                     b.Property<int?>("LockedSlotId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ShareToken")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Status")
                         .HasColumnType("INTEGER");
 
@@ -97,6 +120,8 @@ namespace Fap.Api.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("ShareToken");
 
                     b.ToTable("Polls");
                 });
@@ -122,6 +147,38 @@ namespace Fap.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("PollSlots");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.PushSubscription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Auth")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("P256dh")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Endpoint")
+                        .IsUnique();
+
+                    b.HasIndex("MemberId");
+
+                    b.ToTable("PushSubscriptions");
                 });
 
             modelBuilder.Entity("Fap.Api.Data.RecurringAvailability", b =>
@@ -181,6 +238,15 @@ namespace Fap.Api.Migrations
                     b.HasOne("Fap.Api.Data.Poll", null)
                         .WithMany("Slots")
                         .HasForeignKey("PollId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.PushSubscription", b =>
+                {
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

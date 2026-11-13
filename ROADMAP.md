@@ -18,7 +18,7 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 - [x] Accès par lien personnel, sans mot de passe
 - [x] Dark mode par défaut, interface mobile d'abord
 - [ ] Vraies icônes des membres à la place des emojis provisoires (le casque de moto n'existe pas en emoji)
-- [ ] Écran d'installation guidée de la PWA (obligatoire sur iOS pour les notifications). Sur iOS, la PWA installée ne partage pas le stockage de Safari : la clé du lien perso doit suivre l'installation.
+- [x] Installation guidée de la PWA. Sur iOS, la PWA installée ne partage pas le stockage de Safari : on copie son lien perso avant d'installer, puis on le colle dans l'appli. À valider sur de vrais téléphones.
 - [x] Écran d'accueil « à toi de jouer » : prochaine date calée et actions en attente
 - [x] Calendrier de dispos commun : chaque créneau des 8 prochains week-ends montre les 5 icônes, allumées ou éteintes
 - [x] Dispos récurrentes : vendredis et samedis habituellement libres
@@ -26,10 +26,10 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 - [x] Sondage de date express : vendredi soir, samedi journée, samedi soir, plus créneau libre ; réponse oui / non / si besoin
 - [x] Verrouillage de la date : automatique quand tout le monde a répondu et qu'un créneau réunit 3 présents ; le créateur ou l'admin peut aussi caler sans attendre
 - [x] Meilleures dates à 4 ou à 3 : les créneaux les plus fournis sont présélectionnés à la création du sondage, avec le compte de présents et qui manque
-- [ ] Notifications push
-- [ ] Relance quotidienne des retardataires et mur de la honte
-- [ ] Liens à aperçu riche pour Messenger (titre, date, état des votes)
-- [ ] Bouton « Partager dans Messenger »
+- [x] Notifications push : nouveau sondage, date calée. À valider sur de vrais téléphones, une fois l'appli déployée.
+- [x] Relance quotidienne des retardataires (18 h, une par jour au plus, à partir du lendemain du sondage) et mur de la honte
+- [x] Liens à aperçu riche pour Messenger (titre, date, état des votes). À valider avec une URL publique.
+- [x] Bouton « Partager dans Messenger »
 
 ## V2 — La soirée complète
 

@@ -30,6 +30,10 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 
 - `api/Fap.Api` : API minimale. Les routes sous `/api` passent par `MemberFilter` (clé du lien personnel dans l'en-tête `X-Fap-Key`), sauf `/api/health`. `AdminFilter` réserve une route à l'admin.
 - `api/Fap.Api/Features` : un fichier par domaine (`Availability.cs`, `Polls.cs`) avec ses routes, ses DTO et ses règles. « Aujourd'hui » vient de `Clock`, à l'heure de Paris.
+- Notifications : toujours passer par `Notifier` (il supprime les abonnements révoqués). Les clés VAPID vivent en base (`VapidKeys`), rien à configurer. Les relances sont dans `Reminders`, déclenchées par `ReminderWorker` ; `Reminders:Enabled=false` le coupe (tests).
+- Partage : `/s/{jeton}` est la seule route publique avec `/api/health`. Elle sert les balises Open Graph lues par Messenger, puis redirige vers le front. Tout texte saisi par un membre y est échappé.
+- Le service worker est généré par vite-plugin-pwa et charge `web/public/push-sw.js` pour le push. Il n'existe pas en dev : utiliser le build servi par `npm run preview` (voir README).
+- `web/src/device.ts` : installation et notifications côté appareil.
 - `web/src/pages` : un écran par fichier. Routage maison par chemin d'URL (`src/router.tsx`), membre courant et client d'API via `useSession()`.
 - `api/Fap.Api.Tests` : tests d'intégration sur une base SQLite temporaire.
 - `web/` : front React. La clé arrive par le fragment `/#k=...`, est rangée dans le stockage local puis retirée de l'URL (`src/session.ts`).

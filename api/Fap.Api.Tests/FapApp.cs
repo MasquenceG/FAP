@@ -2,8 +2,13 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Fap.Api.Auth;
+using Fap.Api.Data;
+using Fap.Api.Features;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Fap.Api.Tests;
 
@@ -21,11 +26,25 @@ public sealed class FapApp : WebApplicationFactory<Program>
     private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"fap-test-{Guid.NewGuid():N}.db");
     private Dictionary<string, HttpClient>? _clients;
 
+    /// <summary>Les notifications que l'API a voulu envoyer.</summary>
+    public FakePushSender Pushes { get; } = new();
+
+    /// <summary>L'horloge de l'API, qu'un test peut avancer.</summary>
+    public TestTime Time { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Fap", $"Data Source={_dbPath};Pooling=False");
         builder.UseSetting("App:AdminKey", AdminKey);
         builder.UseSetting("App:PublicUrl", "https://fap.test/");
+        builder.UseSetting("Reminders:Enabled", "false");
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IPushSender>();
+            services.AddSingleton<IPushSender>(Pushes);
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Time);
+        });
     }
 
     public HttpClient ClientFor(string key)
@@ -59,6 +78,28 @@ public sealed class FapApp : WebApplicationFactory<Program>
     {
         base.Dispose(disposing);
         File.Delete(_dbPath);
+    }
+}
+
+public sealed class TestTime : TimeProvider
+{
+    public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
+
+    public override DateTimeOffset GetUtcNow() => Now;
+}
+
+public sealed class FakePushSender : IPushSender
+{
+    public List<(int MemberId, PushMessage Message)> Sent { get; } = [];
+
+    /// <summary>Adresses d'abonnement que le navigateur est censé avoir révoquées.</summary>
+    public HashSet<string> Gone { get; } = [];
+
+    public Task<PushResult> SendAsync(PushSubscription subscription, PushMessage message)
+    {
+        if (Gone.Contains(subscription.Endpoint)) return Task.FromResult(PushResult.Gone);
+        Sent.Add((subscription.MemberId, message));
+        return Task.FromResult(PushResult.Sent);
     }
 }
 

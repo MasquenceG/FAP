@@ -6,6 +6,7 @@ import { MemberIcon } from '../MemberIcon'
 import { lockedSlot } from '../polls'
 import { Link } from '../router'
 import { useSession } from '../session-context'
+import { InstallCard, NotificationsCard } from './DeviceCards'
 
 export function HomePage() {
   const { api, me, members } = useSession()
@@ -75,8 +76,47 @@ export function HomePage() {
         Lancer un sondage
       </Link>
 
+      <WallOfShame polls={open} />
+      <NotificationsCard />
+      <InstallCard />
+
       {links.data && links.data.length > 0 && <Links links={links.data} />}
     </>
+  )
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Ceux qui laissent un sondage sans réponse depuis au moins un jour, les pires en premier. */
+function WallOfShame({ polls }: { polls: Poll[] }) {
+  const { members } = useSession()
+  const now = Date.now()
+  const culprits = polls
+    .flatMap((poll) => {
+      const days = Math.floor((now - new Date(poll.createdAtUtc).getTime()) / DAY_MS)
+      return poll.missingMemberIds.map((id) => ({ poll, days, member: members.find((m) => m.id === id) }))
+    })
+    .filter((entry) => entry.days >= 1 && entry.member)
+    .sort((a, b) => b.days - a.days)
+
+  if (culprits.length === 0) return null
+
+  return (
+    <section className="card">
+      <h3>Mur de la honte</h3>
+      {culprits.map(({ poll, days, member }) => (
+        <Link key={`${poll.id}/${member!.id}`} to={`/sondages/${poll.id}`} className="row">
+          <MemberIcon icon={member!.icon} name={member!.name} size="sm" />
+          <span className="row__label">
+            {member!.name}
+            <small className="muted">
+              {' '}
+              ignore « {poll.title} » depuis {days} jour{days > 1 ? 's' : ''}
+            </small>
+          </span>
+        </Link>
+      ))}
+    </section>
   )
 }
 
