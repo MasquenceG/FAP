@@ -21,7 +21,17 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 ## Environnement
 
 - Seuls Docker, VS Code et Azure CLI sont installés sur la machine. Tout build, test ou script passe par un conteneur.
-- La stack n'est pas encore validée (voir « Décisions ouvertes » de la roadmap).
+- Stack : front React + TypeScript + Vite en PWA (Azure Static Web Apps), API ASP.NET Core .NET 10 (Azure Container Apps), SQLite + EF Core sur Azure Files, Bicep, Web Push VAPID.
+- L'API ne doit jamais dépasser une réplique tant que la base est SQLite (un seul writer).
+
+## Code
+
+- `api/Fap.Api` : API minimale. Les routes sous `/api` passent par `MemberFilter` (clé du lien personnel dans l'en-tête `X-Fap-Key`), sauf `/api/health`. `AdminFilter` réserve une route à l'admin.
+- `api/Fap.Api.Tests` : tests d'intégration sur une base SQLite temporaire.
+- `web/` : front React. La clé arrive par le fragment `/#k=...`, est rangée dans le stockage local puis retirée de l'URL (`src/session.ts`).
+- `infra/main.bicep` : Static Web App, Container App, partage Azure Files.
+- Commandes de dev, de test et de migration : voir le README. Toujours lancer les tests de l'API et le build du front avant de commiter.
+- Les migrations EF Core sont appliquées au démarrage de l'API.
 
 ## Documentation
 

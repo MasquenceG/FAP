@@ -1,0 +1,40 @@
+# Environnement de dev complet : rien à installer sur la machine hormis Docker.
+name: fap
+
+services:
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /src/Fap.Api
+    command: dotnet watch run
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Fap: Data Source=/data/fap.db
+      App__PublicUrl: http://localhost:5173
+      # Le dépôt est monté depuis Windows : les événements de fichiers ne passent pas.
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+    volumes:
+      - ./api:/src
+      - nuget:/root/.nuget/packages
+      - data:/data
+    ports:
+      - "8080:8080"
+
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    environment:
+      API_PROXY_TARGET: http://api:8080
+    volumes:
+      - ./web:/app
+      - node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  nuget:
+  data:
+  node_modules:

@@ -19,7 +19,7 @@ Ce n'est pas une messagerie : le groupe garde Messenger, et l'outil y partage de
 
 ## État
 
-Le projet est en phase de cadrage : aucun code pour l'instant.
+Le socle technique tourne en local : accès par lien personnel, les 5 membres et leurs icônes. Rien n'est encore déployé, et les fonctionnalités d'organisation arrivent avec la V1.
 
 - [ROADMAP.md](ROADMAP.md) : ce qui sera construit, version par version.
 - [BRAINSTORM.md](BRAINSTORM.md) : le détail des décisions de cadrage.
@@ -27,4 +27,52 @@ Le projet est en phase de cadrage : aucun code pour l'instant.
 
 ## Développement
 
-Rien n'est installé en local hormis Docker : build, tests et exécution passent par des conteneurs. Les commandes seront documentées ici dès que le socle technique existera.
+Stack : React + TypeScript + Vite (PWA), API ASP.NET Core .NET 10, SQLite, Azure, Bicep.
+
+Rien n'est installé en local hormis Docker : build, tests et exécution passent par des conteneurs.
+
+| Dossier | Contenu |
+| --- | --- |
+| `api/` | API ASP.NET Core, base SQLite, tests |
+| `web/` | Front React en PWA |
+| `infra/` | Infrastructure Azure en Bicep |
+
+Lancer l'appli (front sur http://localhost:5173, API sur http://localhost:8080) :
+
+```bash
+docker compose up -d
+```
+
+Afficher les liens personnels de dev (ouvre celui de Masquence pour être admin) :
+
+```bash
+docker compose logs api | Select-String "Lien de"
+```
+
+Lancer les tests de l'API :
+
+```bash
+docker compose run --rm api dotnet test /src/Fap.slnx
+```
+
+Vérifier et builder le front :
+
+```bash
+docker compose run --rm web npm run build
+```
+
+Créer une migration de base après un changement de modèle (remplace `NomDeLaMigration`) :
+
+```bash
+docker compose run --rm api sh -c "dotnet tool install -g dotnet-ef --version '10.0.*' && /root/.dotnet/tools/dotnet-ef migrations add NomDeLaMigration"
+```
+
+Tout arrêter :
+
+```bash
+docker compose down
+```
+
+### Accès
+
+Chaque membre a une clé secrète, portée par son lien personnel (`/#k=...`). La clé est générée au premier démarrage. Celle de l'admin peut être imposée par la variable `App__AdminKey`, ce qui lui permet d'entrer la première fois puis de récupérer les liens des autres depuis l'appli.

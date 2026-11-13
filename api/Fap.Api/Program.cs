@@ -1,0 +1,62 @@
+using Fap.Api.Auth;
+using Fap.Api.Data;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<FapDb>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Fap") ?? "Data Source=fap.db"));
+
+// URL publique du front : sert à construire les liens personnels et à autoriser le front en CORS.
+var publicUrl = (builder.Configuration["App:PublicUrl"] ?? "http://localhost:5173").TrimEnd('/');
+builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy =>
+    policy.WithOrigins(publicUrl).AllowAnyMethod().AllowAnyHeader()));
+
+var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<FapDb>();
+    await db.Database.MigrateAsync();
+    await Seed.EnsureMembersAsync(db, app.Configuration["App:AdminKey"]);
+
+    if (app.Environment.IsDevelopment())
+    {
+        foreach (var member in await db.Members.OrderBy(m => m.Id).ToListAsync())
+        {
+            app.Logger.LogInformation("Lien de {Name} : {Link}", member.Name, PersonalLink(member));
+        }
+    }
+}
+
+app.UseCors();
+
+var api = app.MapGroup("/api");
+
+api.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+
+var members = api.MapGroup("").AddEndpointFilter<MemberFilter>();
+
+members.MapGet("/me", (HttpContext http) => MemberDto.From(MemberFilter.Current(http)));
+
+members.MapGet("/members", async (FapDb db) =>
+    (await db.Members.AsNoTracking().OrderBy(m => m.Id).ToListAsync()).Select(MemberDto.From));
+
+members.MapGet("/admin/links", async (FapDb db) =>
+        (await db.Members.AsNoTracking().OrderBy(m => m.Id).ToListAsync())
+        .Select(m => new MemberLinkDto(m.Name, m.Icon, PersonalLink(m))))
+    .AddEndpointFilter<AdminFilter>();
+
+app.Run();
+
+// La clé voyage dans le fragment de l'URL : il n'est jamais envoyé au serveur, donc absent des journaux.
+string PersonalLink(Member member) => $"{publicUrl}/#k={member.AccessKey}";
+
+public record MemberDto(int Id, string Name, string Icon, bool IsAdmin)
+{
+    public static MemberDto From(Member member) => new(member.Id, member.Name, member.Icon, member.IsAdmin);
+}
+
+public record MemberLinkDto(string Name, string Icon, string Link);
+
+public partial class Program;

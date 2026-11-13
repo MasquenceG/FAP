@@ -1,0 +1,17 @@
+# .NET
+bin/
+obj/
+
+# Front
+node_modules/
+dist/
+dev-dist/
+
+# Données et secrets locaux
+*.db
+*.db-shm
+*.db-wal
+.env
+
+# Claude Code
+.claude/worktrees/

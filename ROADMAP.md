@@ -4,18 +4,21 @@ Issue du brainstorm clos le 2026-11-12 ([BRAINSTORM.md](BRAINSTORM.md)). Chaque 
 
 ## V0 — Socle technique
 
-- [ ] Choisir et valider la stack (voir « Décisions ouvertes »)
-- [ ] Squelette front PWA + API + base, lancé entièrement via Docker
-- [ ] Déploiement automatique sur Azure
-- [ ] Les 5 membres seedés en base, avec leur icône et leur lien personnel
+- [x] Choisir et valider la stack (voir « Stack »)
+- [x] Squelette front PWA + API + base, lancé entièrement via Docker
+- [x] Les 5 membres seedés en base, avec leur icône et leur lien personnel
+- [x] Image de production de l'API et infrastructure Bicep (validée, pas encore déployée)
+- [ ] Premier déploiement sur Azure
+- [ ] Déploiement automatique à chaque changement sur `main`
 
 ## V1 — Les dates
 
 Objectif : régler le problème n°1, trouver une date selon les dispos.
 
-- [ ] Accès par lien personnel, sans mot de passe
-- [ ] Icône de chaque membre, dark mode par défaut, interface mobile d'abord
-- [ ] Écran d'installation guidée de la PWA (obligatoire sur iOS pour les notifications)
+- [x] Accès par lien personnel, sans mot de passe
+- [x] Dark mode par défaut, interface mobile d'abord
+- [ ] Vraies icônes des membres à la place des emojis provisoires (le casque de moto n'existe pas en emoji)
+- [ ] Écran d'installation guidée de la PWA (obligatoire sur iOS pour les notifications). Sur iOS, la PWA installée ne partage pas le stockage de Safari : la clé du lien perso doit suivre l'installation.
 - [ ] Écran d'accueil « à toi de jouer » : prochain événement et actions en attente
 - [ ] Calendrier de dispos commun : chaque jour montre les 5 icônes, allumées ou éteintes
 - [ ] Dispos récurrentes : vendredis et samedis habituellement libres
@@ -61,6 +64,12 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 
 Messagerie, bot Messenger non officiel, dépenses partagées façon Tricount, tout ce qui touche à Rainbow Six, citations cultes, historique des règles, stockage de photos, paiements.
 
-## Décisions ouvertes
+## Stack
 
-- **Stack** : aucune n'est validée pour ce périmètre. Piste issue d'une réflexion antérieure : React + TypeScript + Vite (PWA) sur Azure Static Web Apps, API ASP.NET Core .NET 10 sur Azure Container Apps, SQLite, Bicep, Web Push VAPID.
+Validée le 2026-11-13.
+
+- **Front** : React + TypeScript + Vite, en PWA, hébergé sur Azure Static Web Apps.
+- **API** : ASP.NET Core .NET 10, hébergée sur Azure Container Apps, une seule réplique.
+- **Base** : SQLite avec EF Core, sur un volume Azure Files.
+- **Infra** : Bicep.
+- **Notifications** : Web Push VAPID.
