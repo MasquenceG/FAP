@@ -13,6 +13,8 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 - **Invités** : les +1 n'ont pas d'accès et ne votent pas ; c'est le membre qui les invite qui les déclare.
 - **Seuils** : une soirée est validée à partir de 3 membres présents (invités non comptés), un voyage à partir de 4.
 - **Créneaux** : vendredi soir, samedi journée (dès midi), samedi soir, plus créneau libre.
+- **Dispos** : la dispo ponctuelle d'un créneau l'emporte sur l'habitude ; sans l'une ni l'autre, la dispo est inconnue (ni libre ni pris).
+- **Sondage de date** : présents = « oui » + « si besoin ». Quand les 5 ont répondu à tous les créneaux, le meilleur (le plus de « oui », puis de « si besoin », puis le plus proche) est calé s'il réunit 3 présents. Le créateur ou l'admin peut caler avant, ou annuler. La règle vit dans `PollRules` (API) et est reprise dans `web/src/polls.ts` pour l'affichage.
 - **Relances** : une par jour au maximum.
 - **Interface** : PWA mobile d'abord, dark mode par défaut, textes en français, tutoiement, humour de potes.
 - **Pas de messagerie** : l'intégration Messenger se limite aux liens à aperçu riche et au bouton de partage. Pas de bot non officiel.
@@ -27,6 +29,8 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 ## Code
 
 - `api/Fap.Api` : API minimale. Les routes sous `/api` passent par `MemberFilter` (clé du lien personnel dans l'en-tête `X-Fap-Key`), sauf `/api/health`. `AdminFilter` réserve une route à l'admin.
+- `api/Fap.Api/Features` : un fichier par domaine (`Availability.cs`, `Polls.cs`) avec ses routes, ses DTO et ses règles. « Aujourd'hui » vient de `Clock`, à l'heure de Paris.
+- `web/src/pages` : un écran par fichier. Routage maison par chemin d'URL (`src/router.tsx`), membre courant et client d'API via `useSession()`.
 - `api/Fap.Api.Tests` : tests d'intégration sur une base SQLite temporaire.
 - `web/` : front React. La clé arrive par le fragment `/#k=...`, est rangée dans le stockage local puis retirée de l'URL (`src/session.ts`).
 - `infra/main.bicep` : Static Web App, Container App, partage Azure Files.

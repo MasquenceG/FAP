@@ -1,22 +1,27 @@
-import { useEffect, useState } from 'react'
-import { api, UnauthorizedError, type Member, type MemberLink } from './api'
-import { MemberIcon } from './MemberIcon'
+import { useEffect, useState, type ReactNode } from 'react'
+import { createApi, UnauthorizedError } from './api'
+import { DisposPage } from './pages/Dispos'
+import { HomePage } from './pages/Home'
+import { NewPollPage } from './pages/NewPoll'
+import { PollPage } from './pages/PollPage'
+import { Link, usePath } from './router'
 import { forgetKey, loadKey } from './session'
+import { SessionContext, type Session } from './session-context'
 
 type State =
   | { status: 'loading' }
   | { status: 'no-key' }
   | { status: 'bad-key' }
   | { status: 'error' }
-  | { status: 'ready'; me: Member; members: Member[]; links: MemberLink[] }
+  | { status: 'ready'; session: Session }
 
 async function load(): Promise<State> {
   const key = loadKey()
   if (!key) return { status: 'no-key' }
+  const api = createApi(key)
   try {
-    const [me, members] = await Promise.all([api.me(key), api.members(key)])
-    const links = me.isAdmin ? await api.links(key) : []
-    return { status: 'ready', me, members, links }
+    const [me, members] = await Promise.all([api.me(), api.members()])
+    return { status: 'ready', session: { me, members, api } }
   } catch (error) {
     if (error instanceof UnauthorizedError) {
       forgetKey()
@@ -46,7 +51,7 @@ export function App() {
   }, [])
 
   return (
-    <main className="app">
+    <div className="app">
       <header className="app__header">
         <img src="/logo.svg" alt="" className="app__logo" />
         <h1>FAP</h1>
@@ -60,15 +65,17 @@ export function App() {
       {state.status === 'bad-key' && (
         <Notice title="Ce lien ne marche plus">Demande un nouveau lien à Masquence.</Notice>
       )}
-      {state.status === 'error' && (
-        <Notice title="Le serveur boude">Réessaie dans un instant.</Notice>
+      {state.status === 'error' && <Notice title="Le serveur boude">Réessaie dans un instant.</Notice>}
+      {state.status === 'ready' && (
+        <SessionContext.Provider value={state.session}>
+          <Screens />
+        </SessionContext.Provider>
       )}
-      {state.status === 'ready' && <Home {...state} />}
-    </main>
+    </div>
   )
 }
 
-function Notice({ title, children }: { title: string; children: React.ReactNode }) {
+function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="card">
       <h2>{title}</h2>
@@ -77,62 +84,45 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
   )
 }
 
-function Home({ me, members, links }: { me: Member; members: Member[]; links: MemberLink[] }) {
+function Screens() {
+  const path = usePath()
+  const pollId = /^\/sondages\/(\d+)$/.exec(path)?.[1]
+
   return (
     <>
-      <section className="hello">
-        <MemberIcon icon={me.icon} name={me.name} size="lg" />
-        <div>
-          <p className="muted">Salut</p>
-          <h2>{me.name}</h2>
-        </div>
-      </section>
-
-      <section className="card">
-        <h3>À toi de jouer</h3>
-        <p className="muted">Rien à faire pour l'instant. Les sondages de date arrivent bientôt.</p>
-      </section>
-
-      <section className="card">
-        <h3>La FAP</h3>
-        <ul className="roster">
-          {members.map((member) => (
-            <li key={member.id}>
-              <MemberIcon icon={member.icon} name={member.name} />
-              <span>{member.name}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {links.length > 0 && <Links links={links} />}
+      <main className="screen">
+        {path === '/dispos' ? (
+          <DisposPage />
+        ) : path === '/sondages/nouveau' ? (
+          <NewPollPage />
+        ) : pollId ? (
+          <PollPage key={pollId} id={Number(pollId)} />
+        ) : (
+          <HomePage />
+        )}
+      </main>
+      <nav className="tabs">
+        <Tab to="/" active={path === '/' || Boolean(pollId)} label="Accueil">
+          <path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" />
+        </Tab>
+        <Tab to="/dispos" active={path === '/dispos'} label="Dispos">
+          <path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" />
+        </Tab>
+        <Tab to="/sondages/nouveau" active={path === '/sondages/nouveau'} label="Sondage">
+          <path d="M12 5v14M5 12h14" />
+        </Tab>
+      </nav>
     </>
   )
 }
 
-function Links({ links }: { links: MemberLink[] }) {
-  const [copied, setCopied] = useState<string | null>(null)
-
-  async function copy(link: MemberLink) {
-    await navigator.clipboard.writeText(link.link)
-    setCopied(link.name)
-  }
-
+function Tab({ to, active, label, children }: { to: string; active: boolean; label: string; children: ReactNode }) {
   return (
-    <section className="card">
-      <h3>Liens persos</h3>
-      <p className="muted">Visible par toi seul. Envoie à chacun le sien, en privé.</p>
-      <ul className="links">
-        {links.map((link) => (
-          <li key={link.name}>
-            <MemberIcon icon={link.icon} name={link.name} />
-            <span>{link.name}</span>
-            <button type="button" onClick={() => copy(link)}>
-              {copied === link.name ? 'Copié' : 'Copier'}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Link to={to} className={active ? 'tab tab--active' : 'tab'}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {children}
+      </svg>
+      {label}
+    </Link>
   )
 }

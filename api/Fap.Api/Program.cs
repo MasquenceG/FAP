@@ -1,8 +1,17 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Fap.Api;
 using Fap.Api.Auth;
 using Fap.Api.Data;
+using Fap.Api.Features;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<Clock>();
+builder.Services.ConfigureHttpJsonOptions(json =>
+    json.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 
 builder.Services.AddDbContext<FapDb>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Fap") ?? "Data Source=fap.db"));
@@ -46,6 +55,9 @@ members.MapGet("/admin/links", async (FapDb db) =>
         (await db.Members.AsNoTracking().OrderBy(m => m.Id).ToListAsync())
         .Select(m => new MemberLinkDto(m.Name, m.Icon, PersonalLink(m))))
     .AddEndpointFilter<AdminFilter>();
+
+members.MapAvailability();
+members.MapPolls();
 
 app.Run();
 

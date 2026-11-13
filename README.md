@@ -19,7 +19,7 @@ Ce n'est pas une messagerie : le groupe garde Messenger, et l'outil y partage de
 
 ## État
 
-Le socle technique tourne en local : accès par lien personnel, les 5 membres et leurs icônes. Rien n'est encore déployé, et les fonctionnalités d'organisation arrivent avec la V1.
+Le cœur de la V1 tourne en local : dispos de chacun, sondages de date et date calée automatiquement. Rien n'est encore déployé. Restent à faire pour la V1 : notifications et relances, partage vers Messenger, écran d'installation, vraies icônes.
 
 - [ROADMAP.md](ROADMAP.md) : ce qui sera construit, version par version.
 - [BRAINSTORM.md](BRAINSTORM.md) : le détail des décisions de cadrage.

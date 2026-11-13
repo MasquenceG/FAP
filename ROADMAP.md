@@ -19,13 +19,13 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 - [x] Dark mode par défaut, interface mobile d'abord
 - [ ] Vraies icônes des membres à la place des emojis provisoires (le casque de moto n'existe pas en emoji)
 - [ ] Écran d'installation guidée de la PWA (obligatoire sur iOS pour les notifications). Sur iOS, la PWA installée ne partage pas le stockage de Safari : la clé du lien perso doit suivre l'installation.
-- [ ] Écran d'accueil « à toi de jouer » : prochain événement et actions en attente
-- [ ] Calendrier de dispos commun : chaque jour montre les 5 icônes, allumées ou éteintes
-- [ ] Dispos récurrentes : vendredis et samedis habituellement libres
-- [ ] Indispo ponctuelle en un tap
-- [ ] Sondage de date express : vendredi soir, samedi journée, samedi soir, plus créneau libre ; réponse oui / non / si besoin
-- [ ] Verrouillage de la date : au moins 3 membres présents et tout le monde a répondu
-- [ ] Meilleures dates à 4 ou à 3 quand aucune ne marche pour les 5
+- [x] Écran d'accueil « à toi de jouer » : prochaine date calée et actions en attente
+- [x] Calendrier de dispos commun : chaque créneau des 8 prochains week-ends montre les 5 icônes, allumées ou éteintes
+- [x] Dispos récurrentes : vendredis et samedis habituellement libres
+- [x] Indispo ponctuelle en un tap (un créneau, ou tout le week-end)
+- [x] Sondage de date express : vendredi soir, samedi journée, samedi soir, plus créneau libre ; réponse oui / non / si besoin
+- [x] Verrouillage de la date : automatique quand tout le monde a répondu et qu'un créneau réunit 3 présents ; le créateur ou l'admin peut aussi caler sans attendre
+- [x] Meilleures dates à 4 ou à 3 : les créneaux les plus fournis sont présélectionnés à la création du sondage, avec le compte de présents et qui manque
 - [ ] Notifications push
 - [ ] Relance quotidienne des retardataires et mur de la honte
 - [ ] Liens à aperçu riche pour Messenger (titre, date, état des votes)
