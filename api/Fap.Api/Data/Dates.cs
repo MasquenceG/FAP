@@ -34,6 +34,9 @@ public class Poll
     /// <summary>Créneau retenu, une fois le sondage verrouillé.</summary>
     public int? LockedSlotId { get; set; }
 
+    /// <summary>Le membre chez qui se passe la soirée, une fois la date calée.</summary>
+    public int? HostId { get; set; }
+
     /// <summary>Secret de la page de partage : l'aperçu est public, mais pas devinable.</summary>
     public string ShareToken { get; set; } = "";
 

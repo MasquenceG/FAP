@@ -82,6 +82,7 @@ members.MapGet("/admin/links", async (FapDb db) =>
 
 members.MapAvailability();
 members.MapPolls();
+members.MapSoiree();
 members.MapPush();
 
 app.Run();

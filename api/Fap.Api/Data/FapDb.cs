@@ -11,6 +11,9 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
     public DbSet<Vote> Votes => Set<Vote>();
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
+    public DbSet<Place> Places => Set<Place>();
+    public DbSet<EventGuest> EventGuests => Set<EventGuest>();
+    public DbSet<EventItem> EventItems => Set<EventItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,6 +36,7 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
         {
             poll.Property(p => p.Title).HasMaxLength(60);
             poll.HasOne<Member>().WithMany().HasForeignKey(p => p.CreatedById);
+            poll.HasOne<Member>().WithMany().HasForeignKey(p => p.HostId);
             poll.HasMany(p => p.Slots).WithOne().HasForeignKey(s => s.PollId);
             poll.Property(p => p.ShareToken).HasMaxLength(50);
             poll.HasIndex(p => p.ShareToken);
@@ -55,6 +59,31 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
         {
             slot.HasIndex(s => new { s.PollId, s.Date, s.Part }).IsUnique();
             slot.HasMany(s => s.Votes).WithOne().HasForeignKey(v => v.PollSlotId);
+        });
+
+        modelBuilder.Entity<Place>(place =>
+        {
+            place.HasKey(p => p.MemberId);
+            place.HasOne<Member>().WithMany().HasForeignKey(p => p.MemberId);
+            place.Property(p => p.Name).HasMaxLength(60);
+            place.Property(p => p.Address).HasMaxLength(200);
+            place.Property(p => p.Parking).HasMaxLength(200);
+            place.Property(p => p.Notes).HasMaxLength(500);
+        });
+
+        modelBuilder.Entity<EventGuest>(guest =>
+        {
+            guest.HasKey(g => new { g.PollId, g.MemberId });
+            guest.HasOne<Poll>().WithMany().HasForeignKey(g => g.PollId);
+            guest.HasOne<Member>().WithMany().HasForeignKey(g => g.MemberId);
+        });
+
+        modelBuilder.Entity<EventItem>(item =>
+        {
+            item.Property(i => i.Label).HasMaxLength(80);
+            item.HasOne<Poll>().WithMany().HasForeignKey(i => i.PollId);
+            item.HasOne<Member>().WithMany().HasForeignKey(i => i.MemberId);
+            item.HasOne<Member>().WithMany().HasForeignKey(i => i.CreatedById);
         });
 
         modelBuilder.Entity<Vote>(vote =>

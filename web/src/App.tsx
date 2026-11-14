@@ -1,9 +1,12 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createApi, UnauthorizedError } from './api'
 import { MemberIcon } from './MemberIcon'
+import { ChezMoiPage } from './pages/ChezMoi'
 import { DisposPage } from './pages/Dispos'
+import { GroupePage } from './pages/Groupe'
 import { HomePage } from './pages/Home'
 import { NewPollPage } from './pages/NewPoll'
+import { PastEventsPage } from './pages/PastEvents'
 import { PollPage } from './pages/PollPage'
 import { Link, usePath } from './router'
 import { forgetKey, loadKey, saveKeyFromText } from './session'
@@ -138,6 +141,12 @@ function Screens() {
       <main className="screen">
         {path === '/dispos' ? (
           <DisposPage />
+        ) : path === '/groupe' ? (
+          <GroupePage />
+        ) : path === '/groupe/chez-moi' ? (
+          <ChezMoiPage />
+        ) : path === '/groupe/soirees' ? (
+          <PastEventsPage />
         ) : path === '/sondages/nouveau' ? (
           <NewPollPage />
         ) : pollId ? (
@@ -147,14 +156,14 @@ function Screens() {
         )}
       </main>
       <nav className="tabs">
-        <Tab to="/" active={path === '/' || Boolean(pollId)} label="Accueil">
+        <Tab to="/" active={path === '/' || path === '/sondages/nouveau' || Boolean(pollId)} label="Accueil">
           <path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" />
         </Tab>
         <Tab to="/dispos" active={path === '/dispos'} label="Dispos">
           <path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" />
         </Tab>
-        <Tab to="/sondages/nouveau" active={path === '/sondages/nouveau'} label="Sondage">
-          <path d="M12 5v14M5 12h14" />
+        <Tab to="/groupe" active={path.startsWith('/groupe')} label="Groupe">
+          <path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19a6 6 0 0 1 12 0M16 6a3 3 0 0 1 0 5.5M18 14a6 6 0 0 1 3 5" />
         </Tab>
       </nav>
     </>

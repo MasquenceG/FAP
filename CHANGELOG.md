@@ -4,8 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté (V2, la soirée complète)
+
+- Fiches lieux : chaque membre peut renseigner son « chez-moi » (nom, adresse, couchages, parking, notes) depuis Groupe > Mon chez-moi.
+- Chez qui ? : sur une date calée, tout le monde peut désigner l'hôte. L'appli suggère celui qui a reçu le moins récemment parmi les présents (jamais reçu passe avant). La fiche lieu s'affiche, avec le compte de couchages face aux présents et aux invités.
+- Invités : chaque membre déclare ses +1 par soirée (0 à 9). Ils ne comptent pas dans le seuil des 3 présents.
+- Qui amène quoi : liste partagée par soirée (50 lignes au plus), chacun peut s'en charger, se désister ou attribuer ; le créateur de la ligne ou l'admin la supprime.
+- Export calendrier : fichier .ics généré dans le navigateur et lien Google Agenda (soir de 19h à 23h59, journée de 12h à 18h, heure de Paris).
+- Historique : Groupe > Les soirées passées, avec la date, l'hôte, les présents et les invités. Le billet de l'accueil indique chez qui c'est.
+
 ### Modifié
 
+- La barre du bas devient Accueil, Dispos, Groupe : l'onglet Sondage disparaît, « Lancer un sondage » reste sur l'accueil.
 - Nouveau style « Apéro », plus chaleureux : fond aubergine, orange et crème, titres en Bricolage Grotesque, formes rondes. La prochaine date s'affiche comme un billet, les choses à faire comme de grosses pilules orange, la navigation flotte en bas de l'écran. Le ton des textes est plus familier (« t'es là quand ? », « fait le mort »).
 - Dans les listes de créneaux, on ne voit plus que ceux qui sont dispo, en pile ; la différence entre « pas dispo » et « on ne sait pas » n'est plus affichée.
 - Icône de l'appli aux nouvelles couleurs.

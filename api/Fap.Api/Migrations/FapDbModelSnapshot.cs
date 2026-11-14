@@ -51,6 +51,55 @@ namespace Fap.Api.Migrations
                     b.ToTable("AvailabilityOverrides");
                 });
 
+            modelBuilder.Entity("Fap.Api.Data.EventGuest", b =>
+                {
+                    b.Property<int>("PollId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("PollId", "MemberId");
+
+                    b.HasIndex("MemberId");
+
+                    b.ToTable("EventGuests");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.EventItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("MemberId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PollId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("MemberId");
+
+                    b.HasIndex("PollId");
+
+                    b.ToTable("EventItems");
+                });
+
             modelBuilder.Entity("Fap.Api.Data.Member", b =>
                 {
                     b.Property<int>("Id")
@@ -89,6 +138,39 @@ namespace Fap.Api.Migrations
                     b.ToTable("Members");
                 });
 
+            modelBuilder.Entity("Fap.Api.Data.Place", b =>
+                {
+                    b.Property<int>("MemberId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Beds")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Parking")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("MemberId");
+
+                    b.ToTable("Places");
+                });
+
             modelBuilder.Entity("Fap.Api.Data.Poll", b =>
                 {
                     b.Property<int>("Id")
@@ -99,6 +181,9 @@ namespace Fap.Api.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("CreatedById")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("HostId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("LockedSlotId")
@@ -120,6 +205,8 @@ namespace Fap.Api.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("HostId");
 
                     b.HasIndex("ShareToken");
 
@@ -208,6 +295,49 @@ namespace Fap.Api.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Fap.Api.Data.EventGuest", b =>
+                {
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Fap.Api.Data.Poll", null)
+                        .WithMany()
+                        .HasForeignKey("PollId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.EventItem", b =>
+                {
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId");
+
+                    b.HasOne("Fap.Api.Data.Poll", null)
+                        .WithMany()
+                        .HasForeignKey("PollId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.Place", b =>
+                {
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Fap.Api.Data.Poll", b =>
                 {
                     b.HasOne("Fap.Api.Data.Member", null)
@@ -215,6 +345,10 @@ namespace Fap.Api.Migrations
                         .HasForeignKey("CreatedById")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("HostId");
                 });
 
             modelBuilder.Entity("Fap.Api.Data.PollSlot", b =>

@@ -76,7 +76,11 @@ public record PollDto(
     IReadOnlyList<int> MissingMemberIds,
     bool CanManage,
     DateTime CreatedAtUtc,
-    string ShareUrl);
+    string ShareUrl,
+    int? HostId,
+    int? SuggestedHostId,
+    IReadOnlyList<GuestDto> Guests,
+    IReadOnlyList<ItemDto> Items);
 
 public static class PollEndpoints
 {
@@ -92,7 +96,7 @@ public static class PollEndpoints
         api.MapDelete("/polls/{id:int}", Cancel);
     }
 
-    private static IQueryable<Poll> WithVotes(this IQueryable<Poll> polls) =>
+    internal static IQueryable<Poll> WithVotes(this IQueryable<Poll> polls) =>
         polls.Include(p => p.Slots).ThenInclude(s => s.Votes);
 
     private static string NewShareToken() => WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(12));
@@ -131,13 +135,13 @@ public static class PollEndpoints
                 : p.Slots.Min(s => s.Date))
             .ToList();
 
-        return await ToDtos(upcoming, http, db);
+        return await ToDtos(upcoming, http, db, clock);
     }
 
-    private static async Task<IResult> Get(int id, HttpContext http, FapDb db)
+    private static async Task<IResult> Get(int id, HttpContext http, FapDb db, Clock clock)
     {
         var poll = await db.Polls.AsNoTracking().WithVotes().FirstOrDefaultAsync(p => p.Id == id);
-        return poll is null ? Results.NotFound() : Results.Ok((await ToDtos([poll], http, db)).Single());
+        return poll is null ? Results.NotFound() : Results.Ok((await ToDtos([poll], http, db, clock)).Single());
     }
 
     private static async Task<IResult> Create(CreatePoll body, HttpContext http, FapDb db, Clock clock, Notifier notifier)
@@ -178,10 +182,10 @@ public static class PollEndpoints
                 $"{creator.Name} propose {poll.Slots.Count} créneau{(poll.Slots.Count > 1 ? "x" : "")}. À toi de voter.",
                 $"/sondages/{poll.Id}"));
 
-        return Results.Created($"/api/polls/{poll.Id}", (await ToDtos([poll], http, db)).Single());
+        return Results.Created($"/api/polls/{poll.Id}", (await ToDtos([poll], http, db, clock)).Single());
     }
 
-    private static async Task<IResult> Vote(int id, VotesUpdate body, HttpContext http, FapDb db, Notifier notifier)
+    private static async Task<IResult> Vote(int id, VotesUpdate body, HttpContext http, FapDb db, Clock clock, Notifier notifier)
     {
         var poll = await db.Polls.WithVotes().FirstOrDefaultAsync(p => p.Id == id);
         if (poll is null) return Results.NotFound();
@@ -222,11 +226,11 @@ public static class PollEndpoints
             await NotifyLockedAsync(poll, me, memberIds, notifier);
         }
 
-        return Results.Ok((await ToDtos([poll], http, db)).Single());
+        return Results.Ok((await ToDtos([poll], http, db, clock)).Single());
     }
 
     /// <summary>Le créateur ou l'admin peut caler une date sans attendre les retardataires.</summary>
-    private static async Task<IResult> LockManually(int id, LockPoll body, HttpContext http, FapDb db, Notifier notifier)
+    private static async Task<IResult> LockManually(int id, LockPoll body, HttpContext http, FapDb db, Clock clock, Notifier notifier)
     {
         var poll = await db.Polls.WithVotes().FirstOrDefaultAsync(p => p.Id == id);
         if (poll is null) return Results.NotFound();
@@ -245,7 +249,7 @@ public static class PollEndpoints
         PollRules.Lock(poll, slot);
         await db.SaveChangesAsync();
         await NotifyLockedAsync(poll, MemberFilter.Current(http).Id, await MemberIds(db), notifier);
-        return Results.Ok((await ToDtos([poll], http, db)).Single());
+        return Results.Ok((await ToDtos([poll], http, db, clock)).Single());
     }
 
     private static async Task<IResult> Cancel(int id, HttpContext http, FapDb db)
@@ -259,11 +263,9 @@ public static class PollEndpoints
         return Results.NoContent();
     }
 
-    private static bool CanManage(Poll poll, Member member) => member.IsAdmin || poll.CreatedById == member.Id;
+    internal static Task<List<int>> MemberIds(FapDb db) => db.Members.OrderBy(m => m.Id).Select(m => m.Id).ToListAsync();
 
-    private static Task<List<int>> MemberIds(FapDb db) => db.Members.OrderBy(m => m.Id).Select(m => m.Id).ToListAsync();
-
-    private static async Task<List<PollDto>> ToDtos(IReadOnlyList<Poll> polls, HttpContext http, FapDb db)
+    internal static async Task<List<PollDto>> ToDtos(IReadOnlyList<Poll> polls, HttpContext http, FapDb db, Clock clock)
     {
         if (polls.Count == 0) return [];
 
@@ -271,6 +273,7 @@ public static class PollEndpoints
         var memberIds = await MemberIds(db);
         var dates = polls.SelectMany(p => p.Slots).Select(s => s.Date).ToList();
         var map = await AvailabilityMap.LoadAsync(db, dates.Min(), dates.Max());
+        var soiree = await SoireeInfo.LoadAsync(db, polls.Where(p => p.Status == PollStatus.Locked).Select(p => p.Id).ToList());
 
         return polls.Select(poll => new PollDto(
             poll.Id,
@@ -289,6 +292,12 @@ public static class PollEndpoints
             PollRules.Missing(poll, memberIds),
             CanManage(poll, me),
             DateTime.SpecifyKind(poll.CreatedAtUtc, DateTimeKind.Utc),
-            $"{http.Request.Scheme}://{http.Request.Host}/s/{poll.ShareToken}")).ToList();
+            $"{http.Request.Scheme}://{http.Request.Host}/s/{poll.ShareToken}",
+            poll.HostId,
+            soiree.Suggested(poll, clock.Today),
+            soiree.GuestsOf(poll.Id),
+            soiree.ItemsOf(poll.Id))).ToList();
     }
+
+    internal static bool CanManage(Poll poll, Member member) => member.IsAdmin || poll.CreatedById == member.Id;
 }

@@ -42,7 +42,8 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -272,6 +273,10 @@ button {
   gap: 10px;
 }
 
+.row--wrap {
+  flex-wrap: wrap;
+}
+
 .row__label {
   flex: 1;
   min-width: 0;
@@ -434,6 +439,7 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 48px;
   padding: 0 20px;
   font-weight: 700;
@@ -532,7 +538,8 @@ button {
 }
 
 input,
-select {
+select,
+textarea {
   min-width: 0;
   min-height: 48px;
   padding: 0 14px;
@@ -541,6 +548,24 @@ select {
   background: var(--bg);
   border: 2px solid var(--border);
   border-radius: 16px;
+}
+
+textarea {
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+/* Les faits d'une fiche lieu : un libellé discret au-dessus de sa valeur. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 input[type='date'] {

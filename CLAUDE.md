@@ -15,6 +15,10 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 - **Créneaux** : vendredi soir, samedi journée (dès midi), samedi soir, plus créneau libre.
 - **Dispos** : chacun se déclare dispo créneau par créneau, ou par week-end entier. Pas d'habitudes récurrentes : elles ont été retirées car jugées trop compliquées. Un créneau jamais touché reste inconnu (ni libre ni pris) pour les autres.
 - **Sondage de date** : présents = « oui » + « si besoin ». Quand les 5 ont répondu à tous les créneaux, le meilleur (le plus de « oui », puis de « si besoin », puis le plus proche) est calé s'il réunit 3 présents. Le créateur ou l'admin peut caler avant, ou annuler. La règle vit dans `PollRules` (API) et est reprise dans `web/src/polls.ts` pour l'affichage.
+- **Soirée** : pas une entité, c'est un sondage calé. Hôte, invités et « qui amène quoi » n'existent que sur un sondage calé (409 sinon). N'importe quel membre peut désigner l'hôte ou attribuer une ligne ; chacun ne déclare que ses propres invités (0 à 9, hors seuil des 3 présents). Une ligne se supprime par son créateur ou l'admin (50 par soirée).
+- **Chez qui ?** : l'hôte suggéré est, parmi les présents, celui qui a reçu le moins récemment d'après les soirées passées avec un hôte ; jamais reçu passe d'abord, puis plus petit identifiant. Règle dans `HostRules` (API).
+- **Fiche lieu** : au plus une par membre (`Place`). Couchages = en plus du lit de l'hôte, qui s'ajoute pour comparer aux présents + invités.
+- **Agenda** : soir 19h00-23h59, journée 12h00-18h00, heure de Paris, génération dans `web/src/calendar.ts`.
 - **Relances** : une par jour au maximum.
 - **Interface** : PWA mobile d'abord, dark mode par défaut, textes en français, tutoiement, humour de potes.
 - **Style « Apéro »** (choisi le 2026-11-13 parmi trois directions, l'ancien style étant jugé « outil générique, sans âme ») : fond aubergine, orange et crème, titres en Bricolage Grotesque, texte en DM Sans, formes rondes, grands titres en minuscules sur le ton de la conversation. Les couleurs et polices sont les variables en tête de `web/src/styles.css` : ne pas en introduire d'autres. Les maquettes d'origine sont sur https://claude.ai/artifact/LsAWrHtMPxJ37GVYc3UpKd.
@@ -31,11 +35,13 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 
 - `api/Fap.Api` : API minimale. Les routes sous `/api` passent par `MemberFilter` (clé du lien personnel dans l'en-tête `X-Fap-Key`), sauf `/api/health`. `AdminFilter` réserve une route à l'admin.
 - `api/Fap.Api/Features` : un fichier par domaine (`Availability.cs`, `Polls.cs`) avec ses routes, ses DTO et ses règles. « Aujourd'hui » vient de `Clock`, à l'heure de Paris.
+- `Features/Soiree.cs` : fiches lieux, hôte, invités, « qui amène quoi » et historique (`HostRules`, `SoireeInfo`, routes `/places`, `/polls/{id}/host|guests|items`, `/events/history`). Les entités sont dans `Data/Soiree.cs` ; `PollEndpoints.ToDtos` les ajoute au DTO d'un sondage calé. Les tests qui avancent l'horloge (`app.Time`) ont leur classe à eux, pour ne pas fausser les autres.
 - Notifications : toujours passer par `Notifier` (il supprime les abonnements révoqués). Les clés VAPID vivent en base (`VapidKeys`), rien à configurer. Les relances sont dans `Reminders`, déclenchées par `ReminderWorker` ; `Reminders:Enabled=false` le coupe (tests).
 - Partage : `/s/{jeton}` est la seule route publique avec `/api/health`. Elle sert les balises Open Graph lues par Messenger, puis redirige vers le front. Tout texte saisi par un membre y est échappé.
 - Le service worker est généré par vite-plugin-pwa et charge `web/public/push-sw.js` pour le push. Il n'existe pas en dev : utiliser le build servi par `npm run preview` (voir README).
 - Icônes des membres : sprites 16×16 en pixel art, sources `.pxs` dans `web/assets-src/icons`, PNG dans `web/public/icons`. Les dessiner avec le skill `pixel-art-aseprite`, jamais par génération d'image, et les afficher à un multiple entier de 16 px.
 - `web/src/device.ts` : installation et notifications côté appareil.
+- `web/src/pages/SoireeCards.tsx` : les cartes d'une date calée (chez qui, invités, qui amène quoi, agenda), affichées par `PollPage`. Navigation : Accueil, Dispos, Groupe (`/groupe`, `/groupe/chez-moi`, `/groupe/soirees`).
 - `web/src/pages` : un écran par fichier. Routage maison par chemin d'URL (`src/router.tsx`), membre courant et client d'API via `useSession()`.
 - `api/Fap.Api.Tests` : tests d'intégration sur une base SQLite temporaire.
 - `web/` : front React. La clé arrive par le fragment `/#k=...`, est rangée dans le stockage local puis retirée de l'URL (`src/session.ts`).

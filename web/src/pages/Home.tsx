@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { MemberLink, Poll, PollSlot } from '../api'
+import { Arrow } from '../Arrow'
 import { ticketParts, whenLabel } from '../dates'
 import { useLoad } from '../hooks'
 import { IconStack, MemberIcon } from '../MemberIcon'
@@ -72,22 +73,13 @@ export function HomePage() {
 /** Guillemets français avec espaces insécables, pour qu'un » ne se retrouve jamais seul à la ligne. */
 const quoted = (text: string) => `« ${text} »`
 
-function Arrow() {
-  return (
-    <span className="todo__arrow" aria-hidden="true">
-      <svg viewBox="0 0 18 18">
-        <path d="M4 9h10M10 5l4 4-4 4" />
-      </svg>
-    </span>
-  )
-}
-
 /** La prochaine date calée, présentée comme un billet. */
 function Ticket({ poll, slot }: { poll: Poll; slot: PollSlot }) {
   const { members } = useSession()
   const { weekday, day, month } = ticketParts(slot.date)
   const present = attendees(slot)
   const coming = members.filter((m) => slot.votes.some((v) => v.memberId === m.id && v.answer !== 'no'))
+  const host = members.find((m) => m.id === poll.hostId)
 
   return (
     <Link to={`/sondages/${poll.id}`} className="ticket">
@@ -102,6 +94,7 @@ function Ticket({ poll, slot }: { poll: Poll; slot: PollSlot }) {
         <span>
           En {slot.part === 'evening' ? 'soirée' : 'journée'} · {present} présent{present > 1 ? 's' : ''}
         </span>
+        {host && <span>Chez {host.name}</span>}
         <IconStack members={coming} />
       </span>
     </Link>

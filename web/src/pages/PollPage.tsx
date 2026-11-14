@@ -7,6 +7,7 @@ import { IconRow, MemberIcon } from '../MemberIcon'
 import { attendees, bestSlot, lockedSlot, MIN_ATTENDEES, voteState } from '../polls'
 import { navigate } from '../router'
 import { useSession } from '../session-context'
+import { SoireeCards } from './SoireeCards'
 
 const ANSWERS: { answer: Answer; label: string; className: string }[] = [
   { answer: 'yes', label: 'Oui', className: 'is-on' },
@@ -52,6 +53,7 @@ export function PollPage({ id }: { id: number }) {
       </section>
 
       <Status poll={poll} />
+      {poll.status === 'locked' && <SoireeCards poll={poll} onChange={setData} />}
       {poll.status !== 'cancelled' && <Share poll={poll} />}
 
       {poll.slots.map((slot) => {

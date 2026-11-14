@@ -33,12 +33,12 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 
 ## V2 — La soirée complète
 
-- [ ] Chez qui ? : suggestion de celui qui a reçu le moins récemment
-- [ ] Fiches lieux : adresse, couchages, parking
-- [ ] Qui amène quoi : liste partagée avec attribution
-- [ ] Invités : chaque membre déclare ses +1, comptés pour les couchages et la bouffe
-- [ ] Export calendrier (.ics / Google Calendar)
-- [ ] Historique des soirées : qui était là, chez qui
+- [x] Chez qui ? : suggestion de celui qui a reçu le moins récemment
+- [x] Fiches lieux : adresse, couchages, parking
+- [x] Qui amène quoi : liste partagée avec attribution
+- [x] Invités : chaque membre déclare ses +1, comptés pour les couchages et la bouffe
+- [x] Export calendrier (.ics / Google Calendar)
+- [x] Historique des soirées : qui était là, chez qui
 
 ## V3 — Les vacances
 
