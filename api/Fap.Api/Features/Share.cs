@@ -20,6 +20,15 @@ public static class Fr
     public static string Slot(DateOnly date, DayPart part) =>
         $"{Days[(int)date.DayOfWeek]} {date.Day} {Months[date.Month - 1]} · {(part == DayPart.Day ? "journée" : "soir")}";
 
+    /// <summary>« 10 – 17 juillet », ou « 28 juin – 5 juillet » à cheval sur deux mois : une semaine de vacances, du samedi au samedi.</summary>
+    public static string Week(DateOnly start)
+    {
+        var end = start.AddDays(7);
+        return start.Month == end.Month
+            ? $"{start.Day} – {end.Day} {Months[end.Month - 1]}"
+            : $"{start.Day} {Months[start.Month - 1]} – {end.Day} {Months[end.Month - 1]}";
+    }
+
     public static string Present(int count) => count > 1 ? $"{count} présents" : $"{count} présent";
 
     public static string Capitalize(string text) => char.ToUpperInvariant(text[0]) + text[1..];

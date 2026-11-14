@@ -57,3 +57,15 @@ export function whenLabel(slot: SlotRef): string {
 }
 
 export const slotKey = (slot: SlotRef) => `${slot.date}/${slot.part}`
+
+/** « 10 – 17 juillet », ou « 28 juin – 5 juillet » : une semaine de vacances, du samedi au samedi. */
+export function weekLabel(start: string): string {
+  const from = parseDate(start)
+  const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 7)
+  return from.getMonth() === to.getMonth()
+    ? `${from.getDate()} – ${dayMonth.format(to)}`
+    : `${dayMonth.format(from)} – ${dayMonth.format(to)}`
+}
+
+/** « 12 juillet » */
+export const dayLabel = (iso: string) => dayMonth.format(parseDate(iso))

@@ -42,14 +42,14 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 
 ## V3 — Les vacances
 
-- [ ] Fenêtres de vacances : semaines possibles, impossibles, congés déjà posés ; l'outil sort les semaines à 5 puis à 4
-- [ ] Création d'un voyage par l'admin, pipeline par étapes avec un vote à chaque étape : dates, budget, destination, logement, transport, checklist
-- [ ] Shortlist de logements : liens Airbnb / Booking, prix par personne invités compris, votes
-- [ ] Transport : qui conduit, qui monte avec qui, invités compris
-- [ ] Spécial ski : niveaux, location de matos, forfaits, comparatif de stations
-- [ ] Checklist et compte à rebours : tâches assignées avec échéances
-- [ ] Voyage à 4 : le cinquième garde la lecture mais n'est plus relancé
-- [ ] Archives : historique des voyages, coût final, lien vers l'album Google Photos
+- [x] Fenêtres de vacances : semaines possibles, impossibles, congés déjà posés ; l'outil sort les semaines à 5 puis à 4
+- [x] Création d'un voyage par l'admin, pipeline par étapes avec un vote à chaque étape : dates, budget, destination, logement, transport, checklist
+- [x] Shortlist de logements : liens Airbnb / Booking, prix par personne invités compris, votes
+- [x] Transport : qui conduit, qui monte avec qui, invités compris
+- [x] Spécial ski : niveaux, location de matos, forfaits, comparatif de stations
+- [x] Checklist et compte à rebours : tâches assignées avec échéances
+- [x] Voyage à 4 : le cinquième garde la lecture mais n'est plus relancé
+- [x] Archives : historique des voyages, coût final, lien vers l'album Google Photos
 
 ## V4 — La vie du groupe
 

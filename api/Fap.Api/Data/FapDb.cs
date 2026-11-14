@@ -14,6 +14,14 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
     public DbSet<Place> Places => Set<Place>();
     public DbSet<EventGuest> EventGuests => Set<EventGuest>();
     public DbSet<EventItem> EventItems => Set<EventItem>();
+    public DbSet<WeekAvailability> WeekAvailabilities => Set<WeekAvailability>();
+    public DbSet<Trip> Trips => Set<Trip>();
+    public DbSet<TripMember> TripMembers => Set<TripMember>();
+    public DbSet<TripOption> TripOptions => Set<TripOption>();
+    public DbSet<TripVote> TripVotes => Set<TripVote>();
+    public DbSet<TripCar> TripCars => Set<TripCar>();
+    public DbSet<TripSeat> TripSeats => Set<TripSeat>();
+    public DbSet<TripTask> TripTasks => Set<TripTask>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -84,6 +92,63 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
             item.HasOne<Poll>().WithMany().HasForeignKey(i => i.PollId);
             item.HasOne<Member>().WithMany().HasForeignKey(i => i.MemberId);
             item.HasOne<Member>().WithMany().HasForeignKey(i => i.CreatedById);
+        });
+
+        modelBuilder.Entity<WeekAvailability>(week =>
+        {
+            week.HasKey(w => new { w.MemberId, w.WeekStart });
+            week.HasOne<Member>().WithMany().HasForeignKey(w => w.MemberId);
+        });
+
+        modelBuilder.Entity<Trip>(trip =>
+        {
+            trip.Property(t => t.Title).HasMaxLength(60);
+            trip.Property(t => t.Destination).HasMaxLength(80);
+            trip.Property(t => t.AlbumUrl).HasMaxLength(300);
+            trip.HasMany(t => t.Members).WithOne().HasForeignKey(m => m.TripId);
+            trip.HasMany(t => t.Options).WithOne().HasForeignKey(o => o.TripId);
+            trip.HasMany(t => t.Cars).WithOne().HasForeignKey(c => c.TripId);
+            trip.HasMany(t => t.Tasks).WithOne().HasForeignKey(t => t.TripId);
+        });
+
+        modelBuilder.Entity<TripMember>(member =>
+        {
+            member.HasKey(m => new { m.TripId, m.MemberId });
+            member.HasOne<Member>().WithMany().HasForeignKey(m => m.MemberId);
+        });
+
+        modelBuilder.Entity<TripOption>(option =>
+        {
+            option.Property(o => o.Label).HasMaxLength(80);
+            option.Property(o => o.Url).HasMaxLength(300);
+            option.Property(o => o.Note).HasMaxLength(200);
+            option.HasOne<Member>().WithMany().HasForeignKey(o => o.CreatedById);
+            option.HasMany(o => o.Votes).WithOne().HasForeignKey(v => v.OptionId);
+        });
+
+        modelBuilder.Entity<TripVote>(vote =>
+        {
+            vote.HasKey(v => new { v.OptionId, v.MemberId });
+            vote.HasOne<Member>().WithMany().HasForeignKey(v => v.MemberId);
+        });
+
+        modelBuilder.Entity<TripCar>(car =>
+        {
+            car.HasIndex(c => new { c.TripId, c.DriverId }).IsUnique();
+            car.HasOne<Member>().WithMany().HasForeignKey(c => c.DriverId);
+            car.HasMany(c => c.Passengers).WithOne().HasForeignKey(s => s.CarId);
+        });
+
+        modelBuilder.Entity<TripSeat>(seat =>
+        {
+            seat.HasKey(s => new { s.CarId, s.MemberId });
+            seat.HasOne<Member>().WithMany().HasForeignKey(s => s.MemberId);
+        });
+
+        modelBuilder.Entity<TripTask>(task =>
+        {
+            task.Property(t => t.Label).HasMaxLength(100);
+            task.HasOne<Member>().WithMany().HasForeignKey(t => t.AssigneeId);
         });
 
         modelBuilder.Entity<Vote>(vote =>

@@ -20,6 +20,7 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 - **Fiche lieu** : au plus une par membre (`Place`). Couchages = en plus du lit de l'hôte, qui s'ajoute pour comparer aux présents + invités.
 - **Agenda** : soir 19h00-23h59, journée 12h00-18h00, heure de Paris, génération dans `web/src/calendar.ts`.
 - **Relances** : une par jour au maximum.
+- **Voyages** : seul l'admin en crée un. Étapes dans l'ordre : dates, budget, destination, logement (options + vote d'approbation, clos par l'admin), puis transport et checklist (sans option). Un voyage se fait à partir de 4 membres : un membre peut se retirer (lecture seule, ne vote plus, plus relancé), l'API signale `belowMinimum` sans rien bloquer. Prix par personne d'un logement = total / (membres qui partent + leurs invités), arrondi au supérieur. Semaines de vacances : samedi à samedi, `Possible` et `Booked` tiennent, rien = inconnu ; règle dans `WeekRules.Rank`.
 - **Interface** : PWA mobile d'abord, dark mode par défaut, textes en français, tutoiement, humour de potes.
 - **Style « Apéro »** (choisi le 2026-11-13 parmi trois directions, l'ancien style étant jugé « outil générique, sans âme ») : fond aubergine, orange et crème, titres en Bricolage Grotesque, texte en DM Sans, formes rondes, grands titres en minuscules sur le ton de la conversation. Les couleurs et polices sont les variables en tête de `web/src/styles.css` : ne pas en introduire d'autres. Les maquettes d'origine sont sur https://claude.ai/artifact/LsAWrHtMPxJ37GVYc3UpKd.
 - **Pas de messagerie** : l'intégration Messenger se limite aux liens à aperçu riche et au bouton de partage. Pas de bot non officiel.
@@ -40,6 +41,8 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 - Partage : `/s/{jeton}` est la seule route publique avec `/api/health`. Elle sert les balises Open Graph lues par Messenger, puis redirige vers le front. Tout texte saisi par un membre y est échappé.
 - Le service worker est généré par vite-plugin-pwa et charge `web/public/push-sw.js` pour le push. Il n'existe pas en dev : utiliser le build servi par `npm run preview` (voir README).
 - Icônes des membres : sprites 16×16 en pixel art, sources `.pxs` dans `web/assets-src/icons`, PNG dans `web/public/icons`. Les dessiner avec le skill `pixel-art-aseprite`, jamais par génération d'image, et les afficher à un multiple entier de 16 px.
+- Voyages côté API : `Weeks.cs` (semaines, `WeekRules`), `Trips.cs` (`TripRules`, DTO, création, participation, archive), `TripStages.cs` (options, votes, clôture d'étape), `TripLogistics.cs` (voitures, tâches) ; entités dans `Data/Trips.cs`. Les relances de voyage sont dans `Reminders`.
+- Voyages côté front : le détail est découpé en `TripPage.tsx` et `Trip*Card.tsx` ; `web/src/trips.ts` porte les étapes et leurs libellés.
 - `web/src/device.ts` : installation et notifications côté appareil.
 - `web/src/pages/SoireeCards.tsx` : les cartes d'une date calée (chez qui, invités, qui amène quoi, agenda), affichées par `PollPage`. Navigation : Accueil, Dispos, Groupe (`/groupe`, `/groupe/chez-moi`, `/groupe/soirees`).
 - `web/src/pages` : un écran par fichier. Routage maison par chemin d'URL (`src/router.tsx`), membre courant et client d'API via `useSession()`.

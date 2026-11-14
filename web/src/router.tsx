@@ -22,11 +22,12 @@ export function usePath(): string {
   return useSyncExternalStore(subscribe, () => window.location.pathname)
 }
 
-export function Link({ to, className, children }: { to: string; className?: string; children: ReactNode }) {
+export function Link({ to, className, label, children }: { to: string; className?: string; label?: string; children: ReactNode }) {
   return (
     <a
       href={to}
       className={className}
+      aria-label={label}
       onClick={(event) => {
         event.preventDefault()
         navigate(to)

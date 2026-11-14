@@ -6,16 +6,19 @@ import { useLoad } from '../hooks'
 import { IconStack, MemberIcon } from '../MemberIcon'
 import { attendees, lockedSlot } from '../polls'
 import { Link } from '../router'
+import { needsMyVote } from '../trips'
 import { useSession } from '../session-context'
 import { InstallCard, NotificationsCard } from './DeviceCards'
 
 export function HomePage() {
   const { api, me } = useSession()
   const polls = useLoad(() => api.polls())
+  const trips = useLoad(() => api.trips())
   const links = useLoad(() => (me.isAdmin ? api.links() : Promise.resolve([])))
 
   const open = polls.data?.filter((poll) => poll.status === 'open') ?? []
   const toAnswer = open.filter((poll) => poll.missingMemberIds.includes(me.id))
+  const tripsToVote = trips.data?.filter((trip) => needsMyVote(trip, me.id)) ?? []
   const waiting = open.filter((poll) => !poll.missingMemberIds.includes(me.id))
   const next = polls.data?.find((poll) => poll.status === 'locked')
   const nextSlot = next && lockedSlot(next)
@@ -23,7 +26,7 @@ export function HomePage() {
   // La phrase d'accueil dit l'essentiel : une date calée, une réponse attendue, ou rien.
   const headline = nextSlot
     ? `on se voit ${whenLabel(nextSlot)}.`
-    : toAnswer.length > 0
+    : toAnswer.length + tripsToVote.length > 0
       ? 'on attend ta réponse.'
       : 'rien de prévu. pour l’instant.'
 
@@ -44,7 +47,13 @@ export function HomePage() {
             <Arrow />
           </Link>
         ))}
-        {polls.data && toAnswer.length === 0 && <p className="muted">Rien à faire, t'es à jour.</p>}
+        {tripsToVote.map((trip) => (
+          <Link key={trip.id} to={`/voyages/${trip.id}`} className="todo">
+            <span className="todo__label">Vote pour le voyage {quoted(trip.title)}</span>
+            <Arrow />
+          </Link>
+        ))}
+        {polls.data && trips.data && toAnswer.length + tripsToVote.length === 0 && <p className="muted">Rien à faire, t'es à jour.</p>}
       </section>
 
       {waiting.length > 0 && (

@@ -4,6 +4,21 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté (V3, les vacances)
+
+- Semaines de vacances : chacun déclare ses 26 prochaines semaines (samedi à samedi) possibles, impossibles ou avec congés posés (Voyages > Mes semaines). Une semaine tient pour qui est possible ou en congés ; l'outil classe celles qui tiennent pour les 5, puis pour 4 (en disant qui manque), congés posés d'abord, puis les plus proches.
+- Voyages d'été et de ski, créés par l'admin avec les 5 membres. Six étapes (dates, budget, destination, logement, transport, checklist) ; les quatre premières passent par des options, un vote d'approbation et la clôture par l'admin (option choisie, ou la plus approuvée à défaut, la plus ancienne à égalité). Le voyage passe à « prêt » quand la checklist est close, puis s'archive avec son coût final et le lien de l'album.
+- Logements : lien https, prix total et prix par personne (divisé par ceux qui partent, invités compris, arrondi à l'euro supérieur).
+- Ski : niveau, location et forfait de chacun avec récapitulatif du groupe ; forfait 6 jours et note (altitude, domaine, ambiance) sur chaque station proposée.
+- Transport : une voiture par conducteur, passagers et invités comptés dans les places (409 si c'est plein), liste de ceux qui n'ont pas de voiture.
+- Checklist : tâches attribuées avec échéance, disponibles à toutes les étapes. Compte à rebours jusqu'au départ.
+- Voyage à moins de 4 : un membre peut se retirer (il garde la lecture, ne vote plus et n'est plus relancé) ; le voyage affiche un avertissement sans rien bloquer.
+- Notifications : nouveau voyage, étape close avec ce qui est décidé. Relances étendues : celui qui part sans avoir approuvé d'option à l'étape en cours est relancé (une par jour tous sujets confondus, pas le jour d'ouverture de l'étape). Ligne dans « À toi de jouer » sur l'accueil.
+
+### Modifié (V3)
+
+- La barre du bas passe à quatre onglets (Accueil, Dispos, Voyages, Groupe) : seul l'onglet actif affiche son libellé.
+
 ### Ajouté (V2, la soirée complète)
 
 - Fiches lieux : chaque membre peut renseigner son « chez-moi » (nom, adresse, couchages, parking, notes) depuis Groupe > Mon chez-moi.

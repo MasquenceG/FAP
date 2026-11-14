@@ -8,6 +8,9 @@ import { HomePage } from './pages/Home'
 import { NewPollPage } from './pages/NewPoll'
 import { PastEventsPage } from './pages/PastEvents'
 import { PollPage } from './pages/PollPage'
+import { SemainesPage } from './pages/Semaines'
+import { TripPage } from './pages/TripPage'
+import { VoyagesPage } from './pages/Voyages'
 import { Link, usePath } from './router'
 import { forgetKey, loadKey, saveKeyFromText } from './session'
 import { SessionContext, type Session } from './session-context'
@@ -135,12 +138,19 @@ function PasteLink({ onSaved }: { onSaved: () => void }) {
 function Screens() {
   const path = usePath()
   const pollId = /^\/sondages\/(\d+)$/.exec(path)?.[1]
+  const tripId = /^\/voyages\/(\d+)$/.exec(path)?.[1]
 
   return (
     <>
       <main className="screen">
         {path === '/dispos' ? (
           <DisposPage />
+        ) : path === '/voyages' ? (
+          <VoyagesPage />
+        ) : path === '/voyages/semaines' ? (
+          <SemainesPage />
+        ) : tripId ? (
+          <TripPage key={tripId} id={Number(tripId)} />
         ) : path === '/groupe' ? (
           <GroupePage />
         ) : path === '/groupe/chez-moi' ? (
@@ -162,6 +172,9 @@ function Screens() {
         <Tab to="/dispos" active={path === '/dispos'} label="Dispos">
           <path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" />
         </Tab>
+        <Tab to="/voyages" active={path.startsWith('/voyages')} label="Voyages">
+          <path d="M3 17l18-6-6 9-3-4-4 2-2-4z" />
+        </Tab>
         <Tab to="/groupe" active={path.startsWith('/groupe')} label="Groupe">
           <path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19a6 6 0 0 1 12 0M16 6a3 3 0 0 1 0 5.5M18 14a6 6 0 0 1 3 5" />
         </Tab>
@@ -172,11 +185,11 @@ function Screens() {
 
 function Tab({ to, active, label, children }: { to: string; active: boolean; label: string; children: ReactNode }) {
   return (
-    <Link to={to} className={active ? 'tab tab--active' : 'tab'}>
+    <Link to={to} className={active ? 'tab tab--active' : 'tab'} label={label}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         {children}
       </svg>
-      {label}
+      {active && <span>{label}</span>}
     </Link>
   )
 }

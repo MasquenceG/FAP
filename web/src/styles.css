@@ -160,6 +160,7 @@ button {
 }
 
 .tab--active {
+  flex: 2;
   font-weight: 700;
   color: var(--ink);
   background: var(--accent);
@@ -638,4 +639,111 @@ input[type='date'] {
 :focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 2px;
+}
+
+/* Voyages */
+
+.trip-card {
+  gap: 6px;
+}
+
+.link {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* La frise des six étapes : une barre par étape, pleine quand elle est faite, orange quand elle est en cours. */
+.stages {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stages li {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.65rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+
+.stages li::before {
+  content: '';
+  height: 6px;
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.stages .is-done::before {
+  background: var(--text);
+}
+
+.stages .is-current {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stages .is-current::before {
+  background: var(--accent);
+}
+
+/* Une option à voter, une voiture ou une tâche : un bloc sombre dans une carte. */
+.option,
+.option-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option {
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 18px;
+}
+
+.option small {
+  display: block;
+}
+
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.check-row input {
+  flex: none;
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  accent-color: var(--accent);
+}
+
+.task--done {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.input--short {
+  flex: none;
+  width: 72px;
+}
+
+.segmented--compact button {
+  padding: 0 4px;
+  font-size: 0.8rem;
 }

@@ -90,6 +90,115 @@ export interface Poll {
   items: EventItem[]
 }
 
+export type WeekStatus = 'possible' | 'impossible' | 'booked'
+
+export interface Week {
+  /** Le samedi qui ouvre la semaine. */
+  weekStart: string
+  /** Un statut par membre, `null` tant qu'il n'a rien dit. */
+  statuses: { memberId: number; status: WeekStatus | null }[]
+}
+
+export type TripKind = 'summer' | 'ski'
+export type TripStatus = 'planning' | 'ready' | 'done' | 'cancelled'
+export type TripStage = 'dates' | 'budget' | 'destination' | 'lodging' | 'transport' | 'checklist'
+export type SkiLevel = 'beginner' | 'intermediate' | 'advanced' | 'expert'
+
+export interface TripMember {
+  memberId: number
+  going: boolean
+  guestCount: number
+  skiLevel: SkiLevel | null
+  needsRental: boolean
+  needsPass: boolean
+}
+
+export interface TripOption {
+  id: number
+  stage: TripStage
+  label: string
+  createdById: number
+  weekStart: string | null
+  amount: number | null
+  url: string | null
+  note: string | null
+  /** Ceux qui partent et qui approuvent. */
+  approvedBy: number[]
+  /** Pour un logement : prix total divisé par ceux qui partent, invités compris. */
+  pricePerPerson: number | null
+}
+
+export interface TripCar {
+  id: number
+  driverId: number
+  seats: number
+  passengerIds: number[]
+  seatsTaken: number
+  seatsLeft: number
+}
+
+export interface TripTask {
+  id: number
+  label: string
+  assigneeId: number | null
+  dueDate: string | null
+  done: boolean
+}
+
+export interface SuggestedWeek {
+  weekStart: string
+  holdingIds: number[]
+  missingIds: number[]
+  bookedCount: number
+}
+
+export interface Trip {
+  id: number
+  title: string
+  kind: TripKind
+  status: TripStatus
+  stage: TripStage
+  createdAtUtc: string
+  weekStart: string | null
+  budgetPerPerson: number | null
+  destination: string | null
+  chosenLodgingId: number | null
+  finalCost: number | null
+  albumUrl: string | null
+  daysLeft: number | null
+  belowMinimum: boolean
+  peopleCount: number
+  members: TripMember[]
+  options: TripOption[]
+  suggestedWeeks: SuggestedWeek[]
+  cars: TripCar[]
+  withoutCarIds: number[]
+  tasks: TripTask[]
+}
+
+export interface NewTripOption {
+  label?: string
+  weekStart?: string
+  amount?: number
+  url?: string
+  note?: string
+}
+
+export interface TripMeForm {
+  going: boolean
+  guestCount: number
+  skiLevel: SkiLevel | null
+  needsRental: boolean
+  needsPass: boolean
+}
+
+export interface TripTaskForm {
+  label: string
+  assigneeId: number | null
+  dueDate: string | null
+  done: boolean
+}
+
 export class UnauthorizedError extends Error {}
 
 // Vide en dev (le serveur Vite relaie /api), URL de l'API en production.
@@ -139,6 +248,28 @@ export function createApi(key: string) {
     savePlace: (place: PlaceForm) => request<Place>(key, 'PUT', '/places/mine', place),
     deletePlace: () => request<void>(key, 'DELETE', '/places/mine'),
     history: () => get<HistoryEvent[]>('/events/history'),
+
+    weeks: (count = 26) => get<Week[]>(`/weeks?count=${count}`),
+    setWeeks: (items: { weekStart: string; status: WeekStatus | null }[]) => request<void>(key, 'PUT', '/weeks', { items }),
+
+    trips: () => get<Trip[]>('/trips'),
+    trip: (id: number) => get<Trip>(`/trips/${id}`),
+    createTrip: (title: string, kind: TripKind) => request<Trip>(key, 'POST', '/trips', { title, kind }),
+    setMyTrip: (id: number, form: TripMeForm) => request<Trip>(key, 'PUT', `/trips/${id}/me`, form),
+    cancelTrip: (id: number) => request<Trip>(key, 'POST', `/trips/${id}/cancel`, {}),
+    archiveTrip: (id: number, finalCost: number | null, albumUrl: string) =>
+      request<Trip>(key, 'POST', `/trips/${id}/archive`, { finalCost, albumUrl }),
+    addOption: (id: number, option: NewTripOption) => request<Trip>(key, 'POST', `/trips/${id}/options`, option),
+    voteOption: (id: number, optionId: number, approve: boolean) =>
+      request<Trip>(key, 'PUT', `/trips/${id}/options/${optionId}/vote`, { approve }),
+    deleteOption: (id: number, optionId: number) => request<Trip>(key, 'DELETE', `/trips/${id}/options/${optionId}`),
+    closeStage: (id: number, optionId?: number) => request<Trip>(key, 'POST', `/trips/${id}/close-stage`, { optionId: optionId ?? null }),
+    addCar: (id: number, seats: number) => request<Trip>(key, 'POST', `/trips/${id}/cars`, { seats }),
+    deleteCar: (id: number, carId: number) => request<Trip>(key, 'DELETE', `/trips/${id}/cars/${carId}`),
+    seat: (id: number, carId: number, isIn: boolean) => request<Trip>(key, 'PUT', `/trips/${id}/cars/${carId}/seat`, { in: isIn }),
+    addTask: (id: number, task: TripTaskForm) => request<Trip>(key, 'POST', `/trips/${id}/tasks`, task),
+    updateTask: (id: number, taskId: number, task: TripTaskForm) => request<Trip>(key, 'PUT', `/trips/${id}/tasks/${taskId}`, task),
+    deleteTask: (id: number, taskId: number) => request<Trip>(key, 'DELETE', `/trips/${id}/tasks/${taskId}`),
 
     pushKey: () => get<{ publicKey: string }>('/push/key').then((k) => k.publicKey),
     subscribePush: (subscription: PushSubscriptionJSON) => request<void>(key, 'POST', '/push/subscriptions', subscription),

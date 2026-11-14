@@ -268,6 +268,217 @@ namespace Fap.Api.Migrations
                     b.ToTable("PushSubscriptions");
                 });
 
+            modelBuilder.Entity("Fap.Api.Data.Trip", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AlbumUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("BudgetPerPerson")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ChosenLodgingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Destination")
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("FinalCost")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Stage")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("StageOpenedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("WeekStart")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Trips");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripCar", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DriverId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Seats")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DriverId");
+
+                    b.HasIndex("TripId", "DriverId")
+                        .IsUnique();
+
+                    b.ToTable("TripCars");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripMember", b =>
+                {
+                    b.Property<int>("TripId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Going")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("GuestCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("NeedsPass")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("NeedsRental")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("SkiLevel")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("TripId", "MemberId");
+
+                    b.HasIndex("MemberId");
+
+                    b.ToTable("TripMembers");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Amount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Stage")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("WeekStart")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("TripId");
+
+                    b.ToTable("TripOptions");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripSeat", b =>
+                {
+                    b.Property<int>("CarId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("CarId", "MemberId");
+
+                    b.HasIndex("MemberId");
+
+                    b.ToTable("TripSeats");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripTask", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AssigneeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Done")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssigneeId");
+
+                    b.HasIndex("TripId");
+
+                    b.ToTable("TripTasks");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripVote", b =>
+                {
+                    b.Property<int>("OptionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MemberId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("OptionId", "MemberId");
+
+                    b.HasIndex("MemberId");
+
+                    b.ToTable("TripVotes");
+                });
+
             modelBuilder.Entity("Fap.Api.Data.Vote", b =>
                 {
                     b.Property<int>("PollSlotId")
@@ -284,6 +495,22 @@ namespace Fap.Api.Migrations
                     b.HasIndex("MemberId");
 
                     b.ToTable("Votes");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.WeekAvailability", b =>
+                {
+                    b.Property<int>("MemberId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("WeekStart")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("MemberId", "WeekStart");
+
+                    b.ToTable("WeekAvailabilities");
                 });
 
             modelBuilder.Entity("Fap.Api.Data.AvailabilityOverride", b =>
@@ -369,6 +596,94 @@ namespace Fap.Api.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Fap.Api.Data.TripCar", b =>
+                {
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Fap.Api.Data.Trip", null)
+                        .WithMany("Cars")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripMember", b =>
+                {
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Fap.Api.Data.Trip", null)
+                        .WithMany("Members")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripOption", b =>
+                {
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Fap.Api.Data.Trip", null)
+                        .WithMany("Options")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripSeat", b =>
+                {
+                    b.HasOne("Fap.Api.Data.TripCar", null)
+                        .WithMany("Passengers")
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripTask", b =>
+                {
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("AssigneeId");
+
+                    b.HasOne("Fap.Api.Data.Trip", null)
+                        .WithMany("Tasks")
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripVote", b =>
+                {
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Fap.Api.Data.TripOption", null)
+                        .WithMany("Votes")
+                        .HasForeignKey("OptionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Fap.Api.Data.Vote", b =>
                 {
                     b.HasOne("Fap.Api.Data.Member", null)
@@ -384,12 +699,42 @@ namespace Fap.Api.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Fap.Api.Data.WeekAvailability", b =>
+                {
+                    b.HasOne("Fap.Api.Data.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Fap.Api.Data.Poll", b =>
                 {
                     b.Navigation("Slots");
                 });
 
             modelBuilder.Entity("Fap.Api.Data.PollSlot", b =>
+                {
+                    b.Navigation("Votes");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.Trip", b =>
+                {
+                    b.Navigation("Cars");
+
+                    b.Navigation("Members");
+
+                    b.Navigation("Options");
+
+                    b.Navigation("Tasks");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripCar", b =>
+                {
+                    b.Navigation("Passengers");
+                });
+
+            modelBuilder.Entity("Fap.Api.Data.TripOption", b =>
                 {
                     b.Navigation("Votes");
                 });
