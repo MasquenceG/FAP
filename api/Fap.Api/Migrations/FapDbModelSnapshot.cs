@@ -296,24 +296,6 @@ namespace Fap.Api.Migrations
                     b.ToTable("PollSlots");
                 });
 
-            modelBuilder.Entity("Fap.Api.Data.ProposalOpinion", b =>
-                {
-                    b.Property<int>("ProposalId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("MemberId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("InFavor")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("ProposalId", "MemberId");
-
-                    b.HasIndex("MemberId");
-
-                    b.ToTable("ProposalOpinions");
-                });
-
             modelBuilder.Entity("Fap.Api.Data.PushSubscription", b =>
                 {
                     b.Property<int>("Id")
@@ -363,35 +345,6 @@ namespace Fap.Api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Rules");
-                });
-
-            modelBuilder.Entity("Fap.Api.Data.RuleProposal", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("AuthorId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("RuleId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Text")
-                        .IsRequired()
-                        .HasMaxLength(140)
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AuthorId");
-
-                    b.HasIndex("RuleId");
-
-                    b.ToTable("RuleProposals");
                 });
 
             modelBuilder.Entity("Fap.Api.Data.Trip", b =>
@@ -743,21 +696,6 @@ namespace Fap.Api.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Fap.Api.Data.ProposalOpinion", b =>
-                {
-                    b.HasOne("Fap.Api.Data.Member", null)
-                        .WithMany()
-                        .HasForeignKey("MemberId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Fap.Api.Data.RuleProposal", null)
-                        .WithMany()
-                        .HasForeignKey("ProposalId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Fap.Api.Data.PushSubscription", b =>
                 {
                     b.HasOne("Fap.Api.Data.Member", null)
@@ -765,20 +703,6 @@ namespace Fap.Api.Migrations
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("Fap.Api.Data.RuleProposal", b =>
-                {
-                    b.HasOne("Fap.Api.Data.Member", null)
-                        .WithMany()
-                        .HasForeignKey("AuthorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Fap.Api.Data.Rule", null)
-                        .WithMany()
-                        .HasForeignKey("RuleId")
-                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("Fap.Api.Data.TripCar", b =>

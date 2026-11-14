@@ -23,8 +23,6 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
     public DbSet<TripSeat> TripSeats => Set<TripSeat>();
     public DbSet<TripTask> TripTasks => Set<TripTask>();
     public DbSet<Rule> Rules => Set<Rule>();
-    public DbSet<RuleProposal> RuleProposals => Set<RuleProposal>();
-    public DbSet<ProposalOpinion> ProposalOpinions => Set<ProposalOpinion>();
     public DbSet<GiftPot> GiftPots => Set<GiftPot>();
     public DbSet<GiftShare> GiftShares => Set<GiftShare>();
 
@@ -156,21 +154,6 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
         });
 
         modelBuilder.Entity<Rule>(rule => rule.Property(r => r.Text).HasMaxLength(140));
-
-        modelBuilder.Entity<RuleProposal>(proposal =>
-        {
-            proposal.Property(p => p.Text).HasMaxLength(140);
-            proposal.HasOne<Member>().WithMany().HasForeignKey(p => p.AuthorId);
-            // Supprimer une règle emporte les propositions qui la visaient.
-            proposal.HasOne<Rule>().WithMany().HasForeignKey(p => p.RuleId).OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<ProposalOpinion>(opinion =>
-        {
-            opinion.HasKey(o => new { o.ProposalId, o.MemberId });
-            opinion.HasOne<RuleProposal>().WithMany().HasForeignKey(o => o.ProposalId).OnDelete(DeleteBehavior.Cascade);
-            opinion.HasOne<Member>().WithMany().HasForeignKey(o => o.MemberId);
-        });
 
         modelBuilder.Entity<GiftPot>(pot =>
         {

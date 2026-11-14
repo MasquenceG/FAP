@@ -54,7 +54,7 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 ## V4 — La vie du groupe
 
 - [x] Les commandements FAP : liste des règles en vigueur
-- [x] Proposer ou amender une règle, pouces consultatifs, décision de l'admin seul
+- [x] ~~Proposer ou amender une règle, pouces consultatifs, décision de l'admin~~ : propositions et votes retirés à la demande du groupe le 2026-11-14 ; l'admin seul ajoute, modifie, supprime et ordonne
 - [x] Rappels d'anniversaires
 - [x] Cagnotte cadeau : qui a acheté, combien, qui a remboursé ; cachée au fêté
 - [x] Roue de décision

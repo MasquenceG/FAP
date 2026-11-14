@@ -795,6 +795,12 @@ input[type='date'] {
   font-size: 1.1rem;
 }
 
+.commandment__edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .commandment__move {
   display: flex;
   gap: 8px;

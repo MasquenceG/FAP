@@ -204,19 +204,8 @@ export interface Rule {
   position: number
 }
 
-export interface Proposal {
-  id: number
-  /** La rÃ¨gle que la proposition remplacerait ; `null` pour une nouvelle rÃ¨gle. */
-  ruleId: number | null
-  text: string
-  authorId: number
-  createdAtUtc: string
-  opinions: { memberId: number; inFavor: boolean }[]
-}
-
 export interface Rules {
   rules: Rule[]
-  proposals: Proposal[]
 }
 
 export interface Birthday {
@@ -312,11 +301,8 @@ export function createApi(key: string) {
     deleteTask: (id: number, taskId: number) => request<Trip>(key, 'DELETE', `/trips/${id}/tasks/${taskId}`),
 
     rules: () => get<Rules>('/rules'),
-    propose: (text: string, ruleId: number | null) => request<Rules>(key, 'POST', '/rules/proposals', { ruleId, text }),
-    giveOpinion: (id: number, inFavor: boolean | null) => request<Rules>(key, 'PUT', `/rules/proposals/${id}/opinion`, { inFavor }),
-    acceptProposal: (id: number) => request<Rules>(key, 'POST', `/rules/proposals/${id}/accept`, {}),
-    rejectProposal: (id: number) => request<Rules>(key, 'POST', `/rules/proposals/${id}/reject`, {}),
-    withdrawProposal: (id: number) => request<Rules>(key, 'DELETE', `/rules/proposals/${id}`),
+    addRule: (text: string) => request<Rules>(key, 'POST', '/rules', { text }),
+    editRule: (id: number, text: string) => request<Rules>(key, 'PUT', `/rules/${id}`, { text }),
     deleteRule: (id: number) => request<Rules>(key, 'DELETE', `/rules/${id}`),
     reorderRules: (ids: number[]) => request<Rules>(key, 'PUT', '/rules/order', { ids }),
 

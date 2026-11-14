@@ -17,14 +17,11 @@ export function HomePage() {
   const links = useLoad(() => (me.isAdmin ? api.links() : Promise.resolve([])))
   const birthdays = useLoad(() => api.birthdays())
   const gifts = useLoad(() => api.gifts())
-  // Seul l'admin tranche les propositions de règle : lui seul en a besoin ici.
-  const rules = useLoad(() => (me.isAdmin ? api.rules() : Promise.resolve(null)))
 
   const open = polls.data?.filter((poll) => poll.status === 'open') ?? []
   const toAnswer = open.filter((poll) => poll.missingMemberIds.includes(me.id))
   const tripsToVote = trips.data?.filter((trip) => needsMyVote(trip, me.id)) ?? []
   const owed = gifts.data?.filter((g) => !g.closed && g.shares.some((s) => s.memberId === me.id && !s.paid)) ?? []
-  const pendingRules = rules.data?.proposals.length ?? 0
   // Jamais au fêté pour le sien : l'API ne s'en charge pas, c'est une affaire d'affichage.
   const soon = birthdays.data?.filter((b) => b.memberId !== me.id && b.daysUntil <= 7) ?? []
   const waiting = open.filter((poll) => !poll.missingMemberIds.includes(me.id))
@@ -86,15 +83,7 @@ export function HomePage() {
             <Arrow />
           </Link>
         ))}
-        {pendingRules > 0 && (
-          <Link to="/groupe/commandements" className="todo">
-            <span className="todo__label">
-              {pendingRules} proposition{pendingRules > 1 ? 's' : ''} de règle à trancher
-            </span>
-            <Arrow />
-          </Link>
-        )}
-        {polls.data && trips.data && toAnswer.length + tripsToVote.length + owed.length + pendingRules === 0 && <p className="muted">Rien à faire, t'es à jour.</p>}
+        {polls.data && trips.data && toAnswer.length + tripsToVote.length + owed.length === 0 && <p className="muted">Rien à faire, t'es à jour.</p>}
       </section>
 
       {waiting.length > 0 && (
