@@ -58,6 +58,53 @@ public class Reminders(FapDb db, Notifier notifier, Clock clock)
     }
 }
 
+/// <summary>
+/// Prévient les autres, une semaine avant puis le jour même, de l'anniversaire d'un membre. Chaque rappel part une seule
+/// fois (la date fêtée est gardée sur le membre). Distinct des relances de retardataires : il ne compte pas dans leur limite
+/// d'une par jour.
+/// </summary>
+public class BirthdayReminders(FapDb db, Notifier notifier, Clock clock)
+{
+    private const int WeekAhead = 7;
+
+    /// <returns>Le nombre de rappels envoyés.</returns>
+    public async Task<int> RunAsync()
+    {
+        var today = clock.Today;
+        var sent = 0;
+
+        var celebrated = await db.Members.Where(m => m.BirthMonth != null && m.BirthDay != null).ToListAsync();
+        foreach (var member in celebrated)
+        {
+            var date = BirthdayRules.Next(member.BirthMonth!.Value, member.BirthDay!.Value, today);
+            var days = date.DayNumber - today.DayNumber;
+
+            string body;
+            if (days == WeekAhead && member.BirthdayWeekNotifiedFor != date)
+            {
+                member.BirthdayWeekNotifiedFor = date;
+                body = $"L'anniversaire de {member.Name}, c'est dans une semaine";
+            }
+            else if (days == 0 && member.BirthdayDayNotifiedFor != date)
+            {
+                member.BirthdayDayNotifiedFor = date;
+                body = $"C'est l'anniversaire de {member.Name} aujourd'hui";
+            }
+            else
+            {
+                continue;
+            }
+
+            await db.SaveChangesAsync();
+            var others = await db.Members.Where(m => m.Id != member.Id).Select(m => m.Id).ToListAsync();
+            await notifier.NotifyAsync(others, new PushMessage("Anniversaire", body, "/groupe/anniversaires"));
+            sent++;
+        }
+
+        return sent;
+    }
+}
+
 /// <summary>Déclenche les relances en fin de journée, heure de Paris.</summary>
 public class ReminderWorker(IServiceScopeFactory scopes, Clock clock, ILogger<ReminderWorker> logger) : BackgroundService
 {
@@ -76,6 +123,8 @@ public class ReminderWorker(IServiceScopeFactory scopes, Clock clock, ILogger<Re
                 using var scope = scopes.CreateScope();
                 var reminded = await scope.ServiceProvider.GetRequiredService<Reminders>().RunAsync();
                 if (reminded > 0) logger.LogInformation("{Count} membre(s) relancé(s)", reminded);
+                var birthdays = await scope.ServiceProvider.GetRequiredService<BirthdayReminders>().RunAsync();
+                if (birthdays > 0) logger.LogInformation("{Count} rappel(s) d'anniversaire envoyé(s)", birthdays);
             }
             catch (Exception error)
             {

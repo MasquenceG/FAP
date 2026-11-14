@@ -53,12 +53,12 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 
 ## V4 — La vie du groupe
 
-- [ ] Les commandements FAP : liste des règles en vigueur
-- [ ] Proposer ou amender une règle, pouces consultatifs, décision de l'admin seul
-- [ ] Rappels d'anniversaires
-- [ ] Cagnotte cadeau : qui a acheté, combien, qui a remboursé ; cachée au fêté
-- [ ] Roue de décision
-- [ ] FAP Awards annuels : catégories proposées par tous, vote de tous
+- [x] Les commandements FAP : liste des règles en vigueur
+- [x] Proposer ou amender une règle, pouces consultatifs, décision de l'admin seul
+- [x] Rappels d'anniversaires
+- [x] Cagnotte cadeau : qui a acheté, combien, qui a remboursé ; cachée au fêté
+- [x] Roue de décision
+- [x] FAP Awards annuels : catégories proposées par tous, vote de tous
 
 ## Hors périmètre
 

@@ -67,5 +67,8 @@ export function weekLabel(start: string): string {
     : `${dayMonth.format(from)} – ${dayMonth.format(to)}`
 }
 
+/** « 3 avril » : un jour et un mois sans année, le 29 février compris. */
+export const monthDayLabel = (month: number, day: number) => dayMonth.format(new Date(2024, month - 1, day))
+
 /** « 12 juillet » */
 export const dayLabel = (iso: string) => dayMonth.format(parseDate(iso))

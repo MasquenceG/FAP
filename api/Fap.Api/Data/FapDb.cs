@@ -22,6 +22,13 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
     public DbSet<TripCar> TripCars => Set<TripCar>();
     public DbSet<TripSeat> TripSeats => Set<TripSeat>();
     public DbSet<TripTask> TripTasks => Set<TripTask>();
+    public DbSet<Rule> Rules => Set<Rule>();
+    public DbSet<RuleProposal> RuleProposals => Set<RuleProposal>();
+    public DbSet<ProposalOpinion> ProposalOpinions => Set<ProposalOpinion>();
+    public DbSet<GiftPot> GiftPots => Set<GiftPot>();
+    public DbSet<GiftShare> GiftShares => Set<GiftShare>();
+    public DbSet<AwardCategory> AwardCategories => Set<AwardCategory>();
+    public DbSet<AwardVote> AwardVotes => Set<AwardVote>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -149,6 +156,52 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
         {
             task.Property(t => t.Label).HasMaxLength(100);
             task.HasOne<Member>().WithMany().HasForeignKey(t => t.AssigneeId);
+        });
+
+        modelBuilder.Entity<Rule>(rule => rule.Property(r => r.Text).HasMaxLength(140));
+
+        modelBuilder.Entity<RuleProposal>(proposal =>
+        {
+            proposal.Property(p => p.Text).HasMaxLength(140);
+            proposal.HasOne<Member>().WithMany().HasForeignKey(p => p.AuthorId);
+            // Supprimer une règle emporte les propositions qui la visaient.
+            proposal.HasOne<Rule>().WithMany().HasForeignKey(p => p.RuleId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ProposalOpinion>(opinion =>
+        {
+            opinion.HasKey(o => new { o.ProposalId, o.MemberId });
+            opinion.HasOne<RuleProposal>().WithMany().HasForeignKey(o => o.ProposalId).OnDelete(DeleteBehavior.Cascade);
+            opinion.HasOne<Member>().WithMany().HasForeignKey(o => o.MemberId);
+        });
+
+        modelBuilder.Entity<GiftPot>(pot =>
+        {
+            pot.Property(p => p.Title).HasMaxLength(80);
+            pot.HasOne<Member>().WithMany().HasForeignKey(p => p.ForMemberId);
+            pot.HasOne<Member>().WithMany().HasForeignKey(p => p.BuyerId);
+            pot.HasMany(p => p.Shares).WithOne().HasForeignKey(s => s.PotId);
+        });
+
+        modelBuilder.Entity<GiftShare>(share =>
+        {
+            share.HasKey(s => new { s.PotId, s.MemberId });
+            share.HasOne<Member>().WithMany().HasForeignKey(s => s.MemberId);
+        });
+
+        modelBuilder.Entity<AwardCategory>(category =>
+        {
+            category.Property(c => c.Title).HasMaxLength(80);
+            category.HasIndex(c => c.Year);
+            category.HasOne<Member>().WithMany().HasForeignKey(c => c.ProposedById);
+        });
+
+        modelBuilder.Entity<AwardVote>(vote =>
+        {
+            vote.HasKey(v => new { v.CategoryId, v.VoterId });
+            vote.HasOne<AwardCategory>().WithMany().HasForeignKey(v => v.CategoryId).OnDelete(DeleteBehavior.Cascade);
+            vote.HasOne<Member>().WithMany().HasForeignKey(v => v.VoterId);
+            vote.HasOne<Member>().WithMany().HasForeignKey(v => v.NomineeId);
         });
 
         modelBuilder.Entity<Vote>(vote =>

@@ -1,13 +1,18 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createApi, UnauthorizedError } from './api'
 import { MemberIcon } from './MemberIcon'
+import { AnniversairesPage } from './pages/Anniversaires'
+import { AwardsPage } from './pages/Awards'
+import { CagnottesPage } from './pages/Cagnottes'
 import { ChezMoiPage } from './pages/ChezMoi'
+import { CommandementsPage } from './pages/Commandements'
 import { DisposPage } from './pages/Dispos'
 import { GroupePage } from './pages/Groupe'
 import { HomePage } from './pages/Home'
 import { NewPollPage } from './pages/NewPoll'
 import { PastEventsPage } from './pages/PastEvents'
 import { PollPage } from './pages/PollPage'
+import { RouePage } from './pages/Roue'
 import { SemainesPage } from './pages/Semaines'
 import { TripPage } from './pages/TripPage'
 import { VoyagesPage } from './pages/Voyages'
@@ -153,6 +158,16 @@ function Screens() {
           <TripPage key={tripId} id={Number(tripId)} />
         ) : path === '/groupe' ? (
           <GroupePage />
+        ) : path === '/groupe/commandements' ? (
+          <CommandementsPage />
+        ) : path === '/groupe/anniversaires' ? (
+          <AnniversairesPage />
+        ) : path === '/groupe/cagnottes' ? (
+          <CagnottesPage />
+        ) : path === '/groupe/roue' ? (
+          <RouePage />
+        ) : path === '/groupe/awards' ? (
+          <AwardsPage />
         ) : path === '/groupe/chez-moi' ? (
           <ChezMoiPage />
         ) : path === '/groupe/soirees' ? (

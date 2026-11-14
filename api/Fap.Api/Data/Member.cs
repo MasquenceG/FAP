@@ -15,4 +15,15 @@ public class Member
 
     /// <summary>Jour de la dernière relance envoyée : jamais plus d'une par jour.</summary>
     public DateOnly? LastRemindedOn { get; set; }
+
+    /// <summary>Anniversaire, sans l'année : les deux champs vont ensemble.</summary>
+    public int? BirthMonth { get; set; }
+
+    public int? BirthDay { get; set; }
+
+    /// <summary>Anniversaire (la date de la fête) pour lequel le rappel « dans une semaine » est déjà parti.</summary>
+    public DateOnly? BirthdayWeekNotifiedFor { get; set; }
+
+    /// <summary>Anniversaire pour lequel le rappel « aujourd'hui » est déjà parti.</summary>
+    public DateOnly? BirthdayDayNotifiedFor { get; set; }
 }

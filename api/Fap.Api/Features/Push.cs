@@ -115,15 +115,12 @@ public record SubscriptionKeys(string? P256dh, string? Auth);
 
 public record SubscribeRequest(string? Endpoint, SubscriptionKeys? Keys);
 
-public record UnsubscribeRequest(string? Endpoint);
-
 public static class PushEndpoints
 {
     public static void MapPush(this RouteGroupBuilder api)
     {
         api.MapGet("/push/key", (VapidKeys keys) => new PushKeyDto(keys.PublicKey));
         api.MapPost("/push/subscriptions", Subscribe);
-        api.MapPost("/push/unsubscribe", Unsubscribe);
     }
 
     private static async Task<IResult> Subscribe(SubscribeRequest body, HttpContext http, FapDb db)
@@ -154,13 +151,6 @@ public static class PushEndpoints
         }
 
         await db.SaveChangesAsync();
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> Unsubscribe(UnsubscribeRequest body, HttpContext http, FapDb db)
-    {
-        var me = MemberFilter.Current(http).Id;
-        await db.PushSubscriptions.Where(s => s.MemberId == me && s.Endpoint == body.Endpoint).ExecuteDeleteAsync();
         return Results.NoContent();
     }
 }

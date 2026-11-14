@@ -26,6 +26,7 @@ builder.Services.AddSingleton<VapidKeys>();
 builder.Services.AddSingleton<IPushSender, WebPushSender>();
 builder.Services.AddScoped<Notifier>();
 builder.Services.AddScoped<Reminders>();
+builder.Services.AddScoped<BirthdayReminders>();
 if (builder.Configuration.GetValue("Reminders:Enabled", true))
 {
     builder.Services.AddHostedService<ReminderWorker>();
@@ -85,6 +86,10 @@ members.MapPolls();
 members.MapSoiree();
 members.MapWeeks();
 members.MapTrips();
+members.MapRules();
+members.MapBirthdays();
+members.MapGifts();
+members.MapAwards();
 members.MapPush();
 
 app.Run();

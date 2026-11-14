@@ -9,6 +9,11 @@
   --accent: #ff8a3d;
   --ink: #1c1220;
   --pink: #ff8fa3;
+  /* Texte discret sur fond crème. */
+  --ink-soft: #6b4a5e;
+  /* Couleurs de la marque Messenger, réservées à son bouton de partage. */
+  --messenger: #0084ff;
+  --messenger-text: #fff;
   --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --nav-height: 64px;
   color-scheme: dark;
@@ -251,7 +256,7 @@ button {
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #6b4a5e;
+  color: var(--ink-soft);
 }
 
 .ticket__title {
@@ -486,9 +491,9 @@ button {
   padding: 0 12px;
   font-size: 0.9rem;
   white-space: nowrap;
-  color: #fff;
-  background: #0084ff;
-  border-color: #0084ff;
+  color: var(--messenger-text);
+  background: var(--messenger);
+  border-color: var(--messenger);
 }
 
 .segmented {
@@ -746,4 +751,170 @@ input[type='date'] {
 .segmented--compact button {
   padding: 0 4px;
   font-size: 0.8rem;
+}
+
+/* Commandements : la liste numérotée, un peu solennelle, façon tables de la loi. */
+
+.commandments__list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: commandment;
+}
+
+.commandment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 52px;
+  position: relative;
+  counter-increment: commandment;
+}
+
+.commandment::before {
+  content: counter(commandment, upper-roman);
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 40px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  text-align: center;
+  color: var(--accent);
+}
+
+.commandment__text {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* La roue de décision */
+
+.wheel {
+  align-items: center;
+}
+
+.wheel__svg {
+  display: block;
+  width: 288px;
+  max-width: 100%;
+  height: auto;
+}
+
+.wheel__slice path {
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.wheel__slice text {
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.wheel__slice--0 path {
+  fill: var(--accent);
+}
+
+.wheel__slice--1 path {
+  fill: var(--text);
+}
+
+.wheel__slice--2 path {
+  fill: var(--pink);
+}
+
+.wheel__slice--3 path {
+  fill: var(--border);
+}
+
+.wheel__slice--0 text,
+.wheel__slice--1 text,
+.wheel__slice--2 text {
+  fill: var(--ink);
+}
+
+.wheel__slice--3 text {
+  fill: var(--text);
+}
+
+.wheel__hub {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.wheel__arrow {
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.wheel .button {
+  align-self: stretch;
+}
+
+.wheel__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 80px;
+  text-align: center;
+}
+
+.wheel__result .headline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel__disc {
+    transition: none !important;
+  }
+}
+
+/* FAP Awards : les cinq membres à toucher pour voter, puis le palmarès. */
+
+.nominees {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.nominee {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 84px;
+  padding: 8px 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+}
+
+.nominee--picked {
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.podium__winner {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.75rem;
+  color: var(--accent);
 }

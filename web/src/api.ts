@@ -199,6 +199,63 @@ export interface TripTaskForm {
   done: boolean
 }
 
+export interface Rule {
+  id: number
+  text: string
+  position: number
+}
+
+export interface Proposal {
+  id: number
+  /** La règle que la proposition remplacerait ; `null` pour une nouvelle règle. */
+  ruleId: number | null
+  text: string
+  authorId: number
+  createdAtUtc: string
+  opinions: { memberId: number; inFavor: boolean }[]
+}
+
+export interface Rules {
+  rules: Rule[]
+  proposals: Proposal[]
+}
+
+export interface Birthday {
+  memberId: number
+  month: number
+  day: number
+  daysUntil: number
+}
+
+export interface Gift {
+  id: number
+  forMemberId: number
+  title: string
+  buyerId: number
+  amount: number
+  /** La part de chacun des trois qui remboursent, en euros. */
+  share: number
+  createdAtUtc: string
+  closed: boolean
+  shares: { memberId: number; paid: boolean }[]
+}
+
+export interface AwardCategory {
+  id: number
+  title: string
+  proposedById: number
+  myVote: number | null
+  voterCount: number
+  /** Présent seulement une fois l'année close. */
+  result: { winnerIds: number[]; tally: { nomineeId: number; votes: number }[] } | null
+}
+
+export interface Awards {
+  year: number
+  closed: boolean
+  categories: AwardCategory[]
+}
+
 export class UnauthorizedError extends Error {}
 
 // Vide en dev (le serveur Vite relaie /api), URL de l'API en production.
@@ -270,6 +327,30 @@ export function createApi(key: string) {
     addTask: (id: number, task: TripTaskForm) => request<Trip>(key, 'POST', `/trips/${id}/tasks`, task),
     updateTask: (id: number, taskId: number, task: TripTaskForm) => request<Trip>(key, 'PUT', `/trips/${id}/tasks/${taskId}`, task),
     deleteTask: (id: number, taskId: number) => request<Trip>(key, 'DELETE', `/trips/${id}/tasks/${taskId}`),
+
+    rules: () => get<Rules>('/rules'),
+    propose: (text: string, ruleId: number | null) => request<Rules>(key, 'POST', '/rules/proposals', { ruleId, text }),
+    giveOpinion: (id: number, inFavor: boolean | null) => request<Rules>(key, 'PUT', `/rules/proposals/${id}/opinion`, { inFavor }),
+    acceptProposal: (id: number) => request<Rules>(key, 'POST', `/rules/proposals/${id}/accept`, {}),
+    rejectProposal: (id: number) => request<Rules>(key, 'POST', `/rules/proposals/${id}/reject`, {}),
+    withdrawProposal: (id: number) => request<Rules>(key, 'DELETE', `/rules/proposals/${id}`),
+    deleteRule: (id: number) => request<Rules>(key, 'DELETE', `/rules/${id}`),
+
+    birthdays: () => get<Birthday[]>('/birthdays'),
+    setBirthday: (month: number | null, day: number | null) => request<void>(key, 'PUT', '/me/birthday', { month, day }),
+
+    gifts: () => get<Gift[]>('/gifts'),
+    createGift: (forMemberId: number, title: string, amount: number) => request<Gift>(key, 'POST', '/gifts', { forMemberId, title, amount }),
+    setShare: (id: number, memberId: number, paid: boolean) => request<Gift>(key, 'PUT', `/gifts/${id}/shares/${memberId}`, { paid }),
+    closeGift: (id: number) => request<Gift>(key, 'POST', `/gifts/${id}/close`, {}),
+    deleteGift: (id: number) => request<void>(key, 'DELETE', `/gifts/${id}`),
+
+    awards: (year?: number) => get<Awards>(year === undefined ? '/awards' : `/awards?year=${year}`),
+    awardYears: () => get<number[]>('/awards/years'),
+    addCategory: (title: string) => request<Awards>(key, 'POST', '/awards/categories', { title }),
+    deleteCategory: (id: number) => request<Awards>(key, 'DELETE', `/awards/categories/${id}`),
+    voteCategory: (id: number, nomineeId: number | null) => request<Awards>(key, 'PUT', `/awards/categories/${id}/vote`, { nomineeId }),
+    closeAwards: (year: number) => request<Awards>(key, 'POST', '/awards/close', { year }),
 
     pushKey: () => get<{ publicKey: string }>('/push/key').then((k) => k.publicKey),
     subscribePush: (subscription: PushSubscriptionJSON) => request<void>(key, 'POST', '/push/subscriptions', subscription),

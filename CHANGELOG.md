@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté (V4, la vie du groupe)
+
+- Commandements FAP (Groupe > Les commandements) : la liste des règles en vigueur, sans historique. N'importe qui propose une règle ou une modification (140 caractères, 10 propositions en attente au plus) ; chacun lève un pouce pour ou contre, à titre consultatif ; seul l'admin accepte (la règle arrive en fin de liste, ou remplace le texte de celle visée) ou refuse (sans laisser de trace). L'auteur peut retirer sa proposition, l'admin supprime une règle (et les propositions qui la visaient). Notifications : l'admin est prévenu d'une proposition, les 4 autres d'une règle acceptée.
+- Anniversaires (Groupe > Les anniversaires) : chacun renseigne mois et jour, sans année (le 29 février est accepté et se fête le 28 hors année bissextile). Liste triée du plus proche au plus lointain. Les 4 autres sont prévenus 7 jours avant puis le jour même, une seule fois chacun (`BirthdayReminders`, dans le travail planifié de 18 h) ; ces rappels ne comptent pas dans la limite d'une relance par jour. Sur l'accueil, une ligne annonce les anniversaires des 7 prochains jours, jamais au fêté.
+- Cagnotte cadeau (Groupe > Les cagnottes) : celui qui crée la cagnotte est l'acheteur ; chacun des 3 autres doit un quart du montant arrondi à l'euro supérieur. L'acheteur coche qui l'a remboursé, chacun coche sa part ; l'acheteur ou l'admin clôt ou supprime. Le fêté ne voit rien : la cagnotte est absente de sa liste, toutes ses routes répondent 404, aucune notification. Une ligne par part due dans « À toi de jouer ».
+- Roue de décision (Groupe > La roue), entièrement dans le navigateur : les 5 membres décochables et des choix libres (12 au plus, 2 au moins), une roue SVG qui tourne en ralentissant, tirage avec `crypto.getRandomValues`, sans animation si `prefers-reduced-motion`. Géométrie et tirage dans `web/src/wheel.ts`.
+- FAP Awards (Groupe > Les FAP Awards) : catégories proposées par tous (20 par an), un vote par catégorie et par membre, secret tant que l'année est ouverte (on ne voit que son vote et le nombre de votants). L'admin clôt l'année : gagnants (ex æquo possibles) et décompte pour tous, plus de vote (409), les 4 autres sont prévenus. Sélecteur pour revoir les années passées.
+- La page Groupe liste sept entrées. Sur l'accueil, une ligne « proposition de règle à trancher » pour l'admin.
+
 ### Ajouté (V3, les vacances)
 
 - Semaines de vacances : chacun déclare ses 26 prochaines semaines (samedi à samedi) possibles, impossibles ou avec congés posés (Voyages > Mes semaines). Une semaine tient pour qui est possible ou en congés ; l'outil classe celles qui tiennent pour les 5, puis pour 4 (en disant qui manque), congés posés d'abord, puis les plus proches.

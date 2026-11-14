@@ -6,19 +6,27 @@ import { useLoad } from '../hooks'
 import { IconStack, MemberIcon } from '../MemberIcon'
 import { attendees, lockedSlot } from '../polls'
 import { Link } from '../router'
-import { needsMyVote } from '../trips'
+import { countdown, needsMyVote } from '../trips'
 import { useSession } from '../session-context'
 import { InstallCard, NotificationsCard } from './DeviceCards'
 
 export function HomePage() {
-  const { api, me } = useSession()
+  const { api, me, members } = useSession()
   const polls = useLoad(() => api.polls())
   const trips = useLoad(() => api.trips())
   const links = useLoad(() => (me.isAdmin ? api.links() : Promise.resolve([])))
+  const birthdays = useLoad(() => api.birthdays())
+  const gifts = useLoad(() => api.gifts())
+  // Seul l'admin tranche les propositions de règle : lui seul en a besoin ici.
+  const rules = useLoad(() => (me.isAdmin ? api.rules() : Promise.resolve(null)))
 
   const open = polls.data?.filter((poll) => poll.status === 'open') ?? []
   const toAnswer = open.filter((poll) => poll.missingMemberIds.includes(me.id))
   const tripsToVote = trips.data?.filter((trip) => needsMyVote(trip, me.id)) ?? []
+  const owed = gifts.data?.filter((g) => !g.closed && g.shares.some((s) => s.memberId === me.id && !s.paid)) ?? []
+  const pendingRules = rules.data?.proposals.length ?? 0
+  // Jamais au fêté pour le sien : l'API ne s'en charge pas, c'est une affaire d'affichage.
+  const soon = birthdays.data?.filter((b) => b.memberId !== me.id && b.daysUntil <= 7) ?? []
   const waiting = open.filter((poll) => !poll.missingMemberIds.includes(me.id))
   const next = polls.data?.find((poll) => poll.status === 'locked')
   const nextSlot = next && lockedSlot(next)
@@ -39,6 +47,24 @@ export function HomePage() {
 
       {next && nextSlot && <Ticket poll={next} slot={nextSlot} />}
 
+      {soon.length > 0 && (
+        <section className="card">
+          {soon.map((birthday) => {
+            const member = members.find((m) => m.id === birthday.memberId)
+            return (
+              member && (
+                <Link key={birthday.memberId} to="/groupe/anniversaires" className="line">
+                  <MemberIcon icon={member.icon} name={member.name} />
+                  <span className="row__label">
+                    Anniversaire de <strong>{member.name}</strong> {countdown(birthday.daysUntil)}
+                  </span>
+                </Link>
+              )
+            )
+          })}
+        </section>
+      )}
+
       <section className="section">
         <h3>À toi de jouer</h3>
         {toAnswer.map((poll) => (
@@ -53,7 +79,23 @@ export function HomePage() {
             <Arrow />
           </Link>
         ))}
-        {polls.data && trips.data && toAnswer.length + tripsToVote.length === 0 && <p className="muted">Rien à faire, t'es à jour.</p>}
+        {owed.map((gift) => (
+          <Link key={gift.id} to="/groupe/cagnottes" className="todo">
+            <span className="todo__label">
+              Rembourse {gift.share} € à {members.find((m) => m.id === gift.buyerId)?.name} pour {quoted(gift.title)}
+            </span>
+            <Arrow />
+          </Link>
+        ))}
+        {pendingRules > 0 && (
+          <Link to="/groupe/commandements" className="todo">
+            <span className="todo__label">
+              {pendingRules} proposition{pendingRules > 1 ? 's' : ''} de règle à trancher
+            </span>
+            <Arrow />
+          </Link>
+        )}
+        {polls.data && trips.data && toAnswer.length + tripsToVote.length + owed.length + pendingRules === 0 && <p className="muted">Rien à faire, t'es à jour.</p>}
       </section>
 
       {waiting.length > 0 && (
