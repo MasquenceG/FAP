@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#1c1220"/>
+  <!-- Espacement réglé à l'œil : même vide (environ 16) entre F et A qu'entre A et P, traits compris. -->
   <g fill="none" stroke="#ff8a3d" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M112 356V156h84M112 256h68"/>
-    <path d="M226 356l52-200 52 200M246 290h64"/>
-    <path d="M366 356V156h34a55 55 0 0 1 0 110h-34"/>
+    <path d="M77 356V156h84M77 256h68"/>
+    <path d="M181 356l52-200 52 200M201 290h64"/>
+    <path d="M347 356V156h34a55 55 0 0 1 0 110h-34"/>
   </g>
 </svg>

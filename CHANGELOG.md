@@ -8,6 +8,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 - Icône de l'appli installée : plus de cadre blanc autour du logo sur Android ni sur iOS. Les icônes « maskable » et Apple ont un fond aubergine plein cadre (`web/pwa-assets.config.ts`, `npm run icons`).
 
+- Logo : le A et le P ne se chevauchent plus, l'espace est le même entre F et A qu'entre A et P.
+
 ### Ajouté (mise en ligne)
 
 - Premier déploiement sur Azure (groupe `rg-fap`) : le Bicep crée aussi un registre d'images dédié, et `infra/deploy.ps1` enchaîne image de l'API, infrastructure et publication du front.
