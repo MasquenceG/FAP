@@ -67,7 +67,7 @@ export function App() {
   return (
     <div className="app">
       <header className="app__header">
-        <h1 className="wordmark">fap.</h1>
+        <h1 className="wordmark">FAP</h1>
         {state.status === 'ready' && (
           <MemberIcon icon={state.session.me.icon} name={state.session.me.name} size="lg" />
         )}
@@ -187,7 +187,7 @@ function Screens() {
         <Tab to="/dispos" active={path === '/dispos'} label="Dispos">
           <path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4" />
         </Tab>
-        <Tab to="/voyages" active={path.startsWith('/voyages')} label="Voyages">
+        <Tab to="/voyages" active={path.startsWith('/voyages')} label="Vacances">
           <path d="M3 17l18-6-6 9-3-4-4 2-2-4z" />
         </Tab>
         <Tab to="/groupe" active={path.startsWith('/groupe')} label="Groupe">

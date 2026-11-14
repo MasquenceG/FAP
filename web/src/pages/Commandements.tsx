@@ -118,7 +118,6 @@ export function CommandementsPage() {
         <button type="submit" className="button button--primary" disabled={text.trim() === ''}>
           Proposer
         </button>
-        <p className="muted hint">C'est Masquence qui tranche. Les pouces des autres l'aident, sans le lier.</p>
       </form>
     </>
   )

@@ -38,7 +38,7 @@ export function DisposPage() {
       <section className="hello">
         <h2 className="headline">t'es là quand ?</h2>
         <p className="legend muted">
-          Touche un créneau pour dire que tu viens. Le bouton prend ou enlève tout le week-end.
+          Sélectionné = t'es dispo.
         </p>
       </section>
 

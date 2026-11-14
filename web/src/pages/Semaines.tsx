@@ -46,7 +46,6 @@ export function SemainesPage() {
           ← Les voyages
         </Link>
         <h2 className="headline">mes semaines.</h2>
-        <p className="legend muted">Dis quelles semaines te vont. Retouche ton choix pour l'effacer.</p>
       </section>
 
       {weeks.error && <p className="error">{weeks.error}</p>}

@@ -36,7 +36,7 @@ export function HomePage() {
     ? `on se voit ${whenLabel(nextSlot)}.`
     : toAnswer.length + tripsToVote.length > 0
       ? 'on attend ta réponse.'
-      : 'rien de prévu. pour l’instant.'
+      : 'rien de prévu. pour l\'instant.'
 
   return (
     <>
@@ -66,7 +66,6 @@ export function HomePage() {
       )}
 
       <section className="section">
-        <h3>À toi de jouer</h3>
         {toAnswer.map((poll) => (
           <Link key={poll.id} to={`/sondages/${poll.id}`} className="todo">
             <span className="todo__label">Réponds au sondage {quoted(poll.title)}</span>

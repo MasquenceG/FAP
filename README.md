@@ -92,3 +92,10 @@ L'appli les affiche toujours à un multiple entier de 16 px (16, 32 ou 48) pour 
 ### Accès
 
 Chaque membre a une clé secrète, portée par son lien personnel (`/#k=...`). La clé est générée au premier démarrage. Celle de l'admin peut être imposée par la variable `App__AdminKey`, ce qui lui permet d'entrer la première fois puis de récupérer les liens des autres depuis l'appli.
+
+### Urls
+Masquence (admin) : http://localhost:5173/#k=urGacNmE0NiGunanna64EOJ4Tt-lsxyQsGAu5Ti3-ZU
+Mammouth : http://localhost:5173/#k=dR2xPROL-Y4U7ajcP87LM9IfDE9dQfY6S2GHZLFM7LY
+Rider : http://localhost:5173/#k=nIY0UTQPaKAa7AcP4W0fuCIc-4HCjxihm0vuSpwvd3c
+Quent : http://localhost:5173/#k=QxZYz0fgzmKN55CVQwGxWIevYeMDC3wnvYh_lEl1NuE
+Kiki : http://localhost:5173/#k=zxmBEkhxwScVGkRNw8f-RbLGKibsY4RvALeBiTncReY

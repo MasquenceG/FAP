@@ -20,7 +20,6 @@ export function VoyagesPage() {
     <>
       <section className="hello">
         <h2 className="headline">on part où ?</h2>
-        <p className="muted">Les vacances d'été et le ski, étape par étape.</p>
       </section>
 
       {trips.error && <p className="error">{trips.error}</p>}
