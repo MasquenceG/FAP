@@ -9,22 +9,29 @@ param location string = resourceGroup().location
 @description('Région de la Static Web App (liste de régions restreinte).')
 param staticWebAppLocation string = 'westeurope'
 
-@description('Image de l\'API, par exemple ghcr.io/compte/fap-api:1.')
-param apiImage string
+@description('Étiquette de l\'image fap-api dans le registre du groupe.')
+param apiImageTag string = 'latest'
 
-@description('Registre de l\'image. Laisser vide si l\'image est publique.')
-param registryServer string = ''
-param registryUsername string = ''
-@secure()
-param registryPassword string = ''
+@description('Faux au tout premier passage : le registre doit exister et recevoir l\'image avant que l\'API démarre.')
+param deployApi bool = true
 
 @description('Clé du lien personnel de l\'admin. Elle lui donne accès aux liens des autres membres.')
 @secure()
-param adminKey string
+param adminKey string = ''
 
 var suffix = uniqueString(resourceGroup().id)
 var shareName = 'fap-data'
-var usePrivateRegistry = !empty(registryServer)
+
+resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
+  name: 'fap${suffix}'
+  location: location
+  sku: {
+    name: 'Basic'
+  }
+  properties: {
+    adminUserEnabled: true
+  }
+}
 
 resource web 'Microsoft.Web/staticSites@2023-12-01' = {
   name: 'fap-web-${suffix}'
@@ -97,7 +104,7 @@ resource environment 'Microsoft.App/managedEnvironments@2024-03-01' = {
   }
 }
 
-resource api 'Microsoft.App/containerApps@2024-03-01' = {
+resource api 'Microsoft.App/containerApps@2024-03-01' = if (deployApi) {
   name: 'fap-api'
   location: location
   properties: {
@@ -107,37 +114,29 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
         external: true
         targetPort: 8080
       }
-      secrets: concat(
-        [
-          {
-            name: 'admin-key'
-            value: adminKey
-          }
-        ],
-        usePrivateRegistry
-          ? [
-              {
-                name: 'registry-password'
-                value: registryPassword
-              }
-            ]
-          : []
-      )
-      registries: usePrivateRegistry
-        ? [
-            {
-              server: registryServer
-              username: registryUsername
-              passwordSecretRef: 'registry-password'
-            }
-          ]
-        : []
+      secrets: [
+        {
+          name: 'admin-key'
+          value: adminKey
+        }
+        {
+          name: 'registry-password'
+          value: registry.listCredentials().passwords[0].value
+        }
+      ]
+      registries: [
+        {
+          server: registry.properties.loginServer
+          username: registry.listCredentials().username
+          passwordSecretRef: 'registry-password'
+        }
+      ]
     }
     template: {
       containers: [
         {
           name: 'api'
-          image: apiImage
+          image: '${registry.properties.loginServer}/fap-api:${apiImageTag}'
           resources: {
             cpu: json('0.25')
             memory: '0.5Gi'
@@ -179,5 +178,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = {
 }
 
 output webUrl string = 'https://${web.properties.defaultHostname}'
-output apiUrl string = 'https://${api.properties.configuration.ingress.fqdn}'
+output apiUrl string = deployApi ? 'https://${api!.properties.configuration.ingress.fqdn}' : ''
 output staticWebAppName string = web.name
+output registryName string = registry.name
+output registryServer string = registry.properties.loginServer

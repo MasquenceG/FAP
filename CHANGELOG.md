@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Ajouté (mise en ligne)
+
+- Premier déploiement sur Azure (groupe `rg-fap`) : le Bicep crée aussi un registre d'images dédié, et `infra/deploy.ps1` enchaîne image de l'API, infrastructure et publication du front.
+
 ### Modifié et retiré (V4, retours du groupe)
 
 - Chez-moi : la section s'appelle désormais « Chez-moi » (Groupe et titre de page) et le champ « À savoir » disparaît de la fiche lieu (formulaire, API, carte de soirée, base).

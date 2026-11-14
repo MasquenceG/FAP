@@ -8,7 +8,7 @@ Issue du brainstorm clos le 2026-11-12 ([BRAINSTORM.md](BRAINSTORM.md)). Chaque 
 - [x] Squelette front PWA + API + base, lancé entièrement via Docker
 - [x] Les 5 membres seedés en base, avec leur icône et leur lien personnel
 - [x] Image de production de l'API et infrastructure Bicep (validée, pas encore déployée)
-- [ ] Premier déploiement sur Azure
+- [x] Premier déploiement sur Azure (2026-11-14, `infra/deploy.ps1`)
 - [ ] Déploiement automatique à chaque changement sur `main`
 
 ## V1 — Les dates

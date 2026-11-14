@@ -54,7 +54,7 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 - `web/src/pages` : un écran par fichier. Routage maison par chemin d'URL (`src/router.tsx`), membre courant et client d'API via `useSession()`.
 - `api/Fap.Api.Tests` : tests d'intégration sur une base SQLite temporaire.
 - `web/` : front React. La clé arrive par le fragment `/#k=...`, est rangée dans le stockage local puis retirée de l'URL (`src/session.ts`).
-- `infra/main.bicep` : Static Web App, Container App, partage Azure Files.
+- `infra/main.bicep` : Static Web App, Container App, registre d'images, partage Azure Files, dans le groupe `rg-fap`. `infra/deploy.ps1` déploie tout (image, Bicep, front) ; la clé admin de production vit dans le secret `admin-key` de la Container App. Ne déployer que sur demande explicite.
 - Commandes de dev, de test et de migration : voir le README. Toujours lancer les tests de l'API et le build du front avant de commiter.
 - Les migrations EF Core sont appliquées au démarrage de l'API.
 

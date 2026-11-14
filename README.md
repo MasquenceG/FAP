@@ -25,6 +25,24 @@ La V1 tourne en local : dispos de chacun, sondages de date, date calée automati
 - [BRAINSTORM.md](BRAINSTORM.md) : le détail des décisions de cadrage.
 - [CHANGELOG.md](CHANGELOG.md) : l'historique des changements.
 
+## En ligne
+
+- Front : https://ashy-forest-0a5055603.8.azurestaticapps.net
+- API : https://fap-api.livelysand-4b99ee8b.francecentral.azurecontainerapps.io
+- Tout est dans le groupe de ressources `rg-fap` (France Central) : Static Web App, Container App, registre d'images, stockage de la base, journaux.
+
+Déployer la version du checkout courant (image de l'API, infrastructure, front) :
+
+```bash
+powershell -ExecutionPolicy Bypass -File infra/deploy.ps1
+```
+
+Afficher ton lien personnel d'admin en production (il donne accès aux liens des quatre autres) :
+
+```bash
+"https://ashy-forest-0a5055603.8.azurestaticapps.net/#k=" + (az containerapp secret show -n fap-api -g rg-fap --secret-name admin-key --query value -o tsv)
+```
+
 ## Développement
 
 Stack : React + TypeScript + Vite (PWA), API ASP.NET Core .NET 10, SQLite, Azure, Bicep.
