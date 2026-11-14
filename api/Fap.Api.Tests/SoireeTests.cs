@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Fap.Api.Data;
 using Fap.Api.Features;
 
@@ -78,7 +78,7 @@ public class HostRulesTests
 
 public class PlaceTests(FapApp app) : IClassFixture<FapApp>
 {
-    private static PlaceUpdate Valid(string name = "Chez Rider") => new(name, "12 rue des Lilas", 2, "Dans la rue", "Sonnette cassée");
+    private static PlaceUpdate Valid(string name = "Chez Rider") => new(name, "12 rue des Lilas", 2, "Dans la rue");
 
     [Fact]
     public async Task Ma_fiche_se_cree_se_remplace_et_se_supprime()
@@ -88,12 +88,12 @@ public class PlaceTests(FapApp app) : IClassFixture<FapApp>
         var riderId = await Soirees.IdOfAsync(app, "Rider");
 
         var created = await (await rider.PutAsync("/api/places/mine", Valid())).ReadAsync<PlaceDto>();
-        Assert.Equal(new PlaceDto(riderId, "Chez Rider", "12 rue des Lilas", 2, "Dans la rue", "Sonnette cassée"), created);
+        Assert.Equal(new PlaceDto(riderId, "Chez Rider", "12 rue des Lilas", 2, "Dans la rue"), created);
 
-        await rider.PutAsync("/api/places/mine", new PlaceUpdate("  Chez Rider 2 ", "", 0, null, null));
+        await rider.PutAsync("/api/places/mine", new PlaceUpdate("  Chez Rider 2 ", "", 0, null));
         var places = await clients["Kiki"].GetAsync<PlaceDto[]>("/api/places");
         var mine = places.Single(p => p.MemberId == riderId);
-        Assert.Equal(new PlaceDto(riderId, "Chez Rider 2", "", 0, "", ""), mine);
+        Assert.Equal(new PlaceDto(riderId, "Chez Rider 2", "", 0, ""), mine);
 
         Assert.Equal(HttpStatusCode.NoContent, (await rider.DeleteAsync("/api/places/mine")).StatusCode);
         Assert.DoesNotContain(await clients["Kiki"].GetAsync<PlaceDto[]>("/api/places"), p => p.MemberId == riderId);
@@ -113,14 +113,14 @@ public class PlaceTests(FapApp app) : IClassFixture<FapApp>
     }
 
     [Theory]
-    [InlineData("", "a", 1, "p", "n")]
-    [InlineData("   ", "a", 1, "p", "n")]
-    [InlineData("nom", "a", -1, "p", "n")]
-    [InlineData("nom", "a", 21, "p", "n")]
-    [InlineData("nom", "a", null, "p", "n")]
-    public async Task Une_fiche_invalide_est_refusee(string name, string address, int? beds, string parking, string notes)
+    [InlineData("", "a", 1, "p")]
+    [InlineData("   ", "a", 1, "p")]
+    [InlineData("nom", "a", -1, "p")]
+    [InlineData("nom", "a", 21, "p")]
+    [InlineData("nom", "a", null, "p")]
+    public async Task Une_fiche_invalide_est_refusee(string name, string address, int? beds, string parking)
     {
-        var response = await (await app.ClientsAsync())["Masquence"].PutAsync("/api/places/mine", new PlaceUpdate(name, address, beds, parking, notes));
+        var response = await (await app.ClientsAsync())["Masquence"].PutAsync("/api/places/mine", new PlaceUpdate(name, address, beds, parking));
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
@@ -129,10 +129,9 @@ public class PlaceTests(FapApp app) : IClassFixture<FapApp>
     {
         var masquence = (await app.ClientsAsync())["Masquence"];
         Assert.Equal(HttpStatusCode.BadRequest, (await masquence.PutAsync("/api/places/mine", Valid(new string('a', 61)))).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await masquence.PutAsync("/api/places/mine", new PlaceUpdate("n", new string('a', 201), 1, "", ""))).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await masquence.PutAsync("/api/places/mine", new PlaceUpdate("n", "", 1, new string('a', 201), ""))).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await masquence.PutAsync("/api/places/mine", new PlaceUpdate("n", "", 1, "", new string('a', 501)))).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await masquence.PutAsync("/api/places/mine", new PlaceUpdate(new string('a', 60), new string('a', 200), 20, new string('a', 200), new string('a', 500)))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await masquence.PutAsync("/api/places/mine", new PlaceUpdate("n", new string('a', 201), 1, ""))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await masquence.PutAsync("/api/places/mine", new PlaceUpdate("n", "", 1, new string('a', 201)))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await masquence.PutAsync("/api/places/mine", new PlaceUpdate(new string('a', 60), new string('a', 200), 20, new string('a', 200)))).StatusCode);
     }
 }
 

@@ -31,9 +31,9 @@ public record GuestDto(int MemberId, int Count);
 
 public record ItemDto(int Id, string Label, int? MemberId, int CreatedById);
 
-public record PlaceDto(int MemberId, string Name, string Address, int Beds, string Parking, string Notes);
+public record PlaceDto(int MemberId, string Name, string Address, int Beds, string Parking);
 
-public record PlaceUpdate(string? Name, string? Address, int? Beds, string? Parking, string? Notes);
+public record PlaceUpdate(string? Name, string? Address, int? Beds, string? Parking);
 
 public record HostUpdate(int? MemberId);
 
@@ -129,23 +129,22 @@ public static class SoireeEndpoints
     private static async Task<IEnumerable<PlaceDto>> ListPlaces(FapDb db) =>
         (await db.Places.AsNoTracking().OrderBy(p => p.MemberId).ToListAsync()).Select(ToDto);
 
-    private static PlaceDto ToDto(Place p) => new(p.MemberId, p.Name, p.Address, p.Beds, p.Parking, p.Notes);
+    private static PlaceDto ToDto(Place p) => new(p.MemberId, p.Name, p.Address, p.Beds, p.Parking);
 
     private static async Task<IResult> PutPlace(PlaceUpdate body, HttpContext http, FapDb db)
     {
         var name = body.Name?.Trim() ?? "";
         var address = body.Address?.Trim() ?? "";
         var parking = body.Parking?.Trim() ?? "";
-        var notes = body.Notes?.Trim() ?? "";
 
         if (name is not { Length: > 0 and <= 60 })
         {
             return Results.BadRequest(new { error = "Il faut un nom de 60 caractères au plus." });
         }
 
-        if (address.Length > 200 || parking.Length > 200 || notes.Length > 500)
+        if (address.Length > 200 || parking.Length > 200)
         {
-            return Results.BadRequest(new { error = "Adresse et parking : 200 caractères au plus, notes : 500." });
+            return Results.BadRequest(new { error = "Adresse et parking : 200 caractères au plus." });
         }
 
         if (body.Beds is not (>= 0 and <= MaxBeds))
@@ -165,7 +164,6 @@ public static class SoireeEndpoints
         place.Address = address;
         place.Beds = body.Beds.Value;
         place.Parking = parking;
-        place.Notes = notes;
         await db.SaveChangesAsync();
         return Results.Ok(ToDto(place));
     }

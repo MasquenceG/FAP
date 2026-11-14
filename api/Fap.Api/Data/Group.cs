@@ -57,20 +57,3 @@ public class GiftShare
     public int MemberId { get; set; }
     public bool Paid { get; set; }
 }
-
-/// <summary>Un trophée à décerner en fin d'année.</summary>
-public class AwardCategory
-{
-    public int Id { get; set; }
-    public int Year { get; set; }
-    public required string Title { get; set; }
-    public int ProposedById { get; set; }
-}
-
-/// <summary>Le vote d'un membre dans une catégorie (un seul par catégorie).</summary>
-public class AwardVote
-{
-    public int CategoryId { get; set; }
-    public int VoterId { get; set; }
-    public int NomineeId { get; set; }
-}

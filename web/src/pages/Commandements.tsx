@@ -42,6 +42,23 @@ export function CommandementsPage() {
     form.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
+  // Un tap échange avec le voisin tout de suite ; si l'API refuse, on recharge la vraie liste.
+  async function move(index: number, step: -1 | 1) {
+    const current = data.data
+    if (!current) return
+    const next = [...current.rules]
+    const [moved] = next.splice(index, 1)
+    next.splice(index + step, 0, moved)
+    data.setData({ ...current, rules: next })
+    try {
+      data.setData(await api.reorderRules(next.map((r) => r.id)))
+      setError(null)
+    } catch (problem) {
+      setError((problem as Error).message)
+      void data.reload()
+    }
+  }
+
   function remove(rule: Rule) {
     if (window.confirm(`Supprimer ce commandement ?\n« ${rule.text} »`)) void run(api.deleteRule(rule.id))
   }
@@ -58,10 +75,20 @@ export function CommandementsPage() {
       <section className="card commandments">
         {data.data && rules.length === 0 && <p className="muted">Aucun commandement pour l'instant. À vous d'en écrire.</p>}
         <ol className="commandments__list">
-          {rules.map((rule) => (
+          {rules.map((rule, index) => (
             <li key={rule.id} className="commandment">
               <p className="commandment__text">{rule.text}</p>
               <div className="row row--wrap">
+                {me.isAdmin && (
+                  <div className="commandment__move">
+                    <button type="button" className="button button--small button--round" aria-label="Monter" disabled={index === 0} onClick={() => move(index, -1)}>
+                      ↑
+                    </button>
+                    <button type="button" className="button button--small button--round" aria-label="Descendre" disabled={index === rules.length - 1} onClick={() => move(index, 1)}>
+                      ↓
+                    </button>
+                  </div>
+                )}
                 <button type="button" className="button button--small" onClick={() => amend(rule)}>
                   Proposer une modification
                 </button>

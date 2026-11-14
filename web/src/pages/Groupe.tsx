@@ -6,8 +6,7 @@ const ENTRIES = [
   { to: '/groupe/anniversaires', label: 'Les anniversaires' },
   { to: '/groupe/cagnottes', label: 'Les cagnottes' },
   { to: '/groupe/roue', label: 'La roue' },
-  { to: '/groupe/awards', label: 'Les FAP Awards' },
-  { to: '/groupe/chez-moi', label: 'Mon chez-moi' },
+  { to: '/groupe/chez-moi', label: 'Chez-moi' },
   { to: '/groupe/soirees', label: 'Les soirées passées' },
 ]
 

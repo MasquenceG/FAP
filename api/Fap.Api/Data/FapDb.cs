@@ -27,8 +27,6 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
     public DbSet<ProposalOpinion> ProposalOpinions => Set<ProposalOpinion>();
     public DbSet<GiftPot> GiftPots => Set<GiftPot>();
     public DbSet<GiftShare> GiftShares => Set<GiftShare>();
-    public DbSet<AwardCategory> AwardCategories => Set<AwardCategory>();
-    public DbSet<AwardVote> AwardVotes => Set<AwardVote>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -83,7 +81,6 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
             place.Property(p => p.Name).HasMaxLength(60);
             place.Property(p => p.Address).HasMaxLength(200);
             place.Property(p => p.Parking).HasMaxLength(200);
-            place.Property(p => p.Notes).HasMaxLength(500);
         });
 
         modelBuilder.Entity<EventGuest>(guest =>
@@ -187,21 +184,6 @@ public class FapDb(DbContextOptions<FapDb> options) : DbContext(options)
         {
             share.HasKey(s => new { s.PotId, s.MemberId });
             share.HasOne<Member>().WithMany().HasForeignKey(s => s.MemberId);
-        });
-
-        modelBuilder.Entity<AwardCategory>(category =>
-        {
-            category.Property(c => c.Title).HasMaxLength(80);
-            category.HasIndex(c => c.Year);
-            category.HasOne<Member>().WithMany().HasForeignKey(c => c.ProposedById);
-        });
-
-        modelBuilder.Entity<AwardVote>(vote =>
-        {
-            vote.HasKey(v => new { v.CategoryId, v.VoterId });
-            vote.HasOne<AwardCategory>().WithMany().HasForeignKey(v => v.CategoryId).OnDelete(DeleteBehavior.Cascade);
-            vote.HasOne<Member>().WithMany().HasForeignKey(v => v.VoterId);
-            vote.HasOne<Member>().WithMany().HasForeignKey(v => v.NomineeId);
         });
 
         modelBuilder.Entity<Vote>(vote =>

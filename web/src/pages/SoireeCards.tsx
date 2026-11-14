@@ -106,7 +106,6 @@ function HostCard({
             <dl className="facts">
               {place.address && <Fact label="Adresse" text={place.address} />}
               {place.parking && <Fact label="Parking" text={place.parking} />}
-              {place.notes && <Fact label="À savoir" text={place.notes} />}
             </dl>
           ) : (
             <p className="muted">{host.name} n'a pas encore rempli sa fiche « chez-moi ».</p>

@@ -40,15 +40,14 @@ export interface PollSlot extends SlotRef {
   myAvailability: Availability
 }
 
-/** La fiche « chez moi » d'un membre. */
+/** La fiche Â« chez moi Â» d'un membre. */
 export interface Place {
   memberId: number
   name: string
   address: string
-  /** Couchages en plus du lit de l'hôte. */
+  /** Couchages en plus du lit de l'hÃ´te. */
   beds: number
   parking: string
-  notes: string
 }
 
 export type PlaceForm = Omit<Place, 'memberId'>
@@ -80,11 +79,11 @@ export interface Poll {
   missingMemberIds: number[]
   canManage: boolean
   createdAtUtc: string
-  /** Lien public à partager : Messenger en tire un aperçu, puis il renvoie vers l'appli. */
+  /** Lien public Ã  partager : Messenger en tire un aperÃ§u, puis il renvoie vers l'appli. */
   shareUrl: string
-  /** Chez qui ça se passe, une fois la date calée. */
+  /** Chez qui Ã§a se passe, une fois la date calÃ©e. */
   hostId: number | null
-  /** Celui qui a reçu le moins récemment parmi les présents. */
+  /** Celui qui a reÃ§u le moins rÃ©cemment parmi les prÃ©sents. */
   suggestedHostId: number | null
   guests: { memberId: number; count: number }[]
   items: EventItem[]
@@ -124,7 +123,7 @@ export interface TripOption {
   note: string | null
   /** Ceux qui partent et qui approuvent. */
   approvedBy: number[]
-  /** Pour un logement : prix total divisé par ceux qui partent, invités compris. */
+  /** Pour un logement : prix total divisÃ© par ceux qui partent, invitÃ©s compris. */
   pricePerPerson: number | null
 }
 
@@ -207,7 +206,7 @@ export interface Rule {
 
 export interface Proposal {
   id: number
-  /** La règle que la proposition remplacerait ; `null` pour une nouvelle règle. */
+  /** La rÃ¨gle que la proposition remplacerait ; `null` pour une nouvelle rÃ¨gle. */
   ruleId: number | null
   text: string
   authorId: number
@@ -240,22 +239,6 @@ export interface Gift {
   shares: { memberId: number; paid: boolean }[]
 }
 
-export interface AwardCategory {
-  id: number
-  title: string
-  proposedById: number
-  myVote: number | null
-  voterCount: number
-  /** Présent seulement une fois l'année close. */
-  result: { winnerIds: number[]; tally: { nomineeId: number; votes: number }[] } | null
-}
-
-export interface Awards {
-  year: number
-  closed: boolean
-  categories: AwardCategory[]
-}
-
 export class UnauthorizedError extends Error {}
 
 // Vide en dev (le serveur Vite relaie /api), URL de l'API en production.
@@ -270,7 +253,7 @@ async function request<T>(key: string, method: string, path: string, body?: unkn
   if (response.status === 401) throw new UnauthorizedError()
   if (!response.ok) {
     const problem = (await response.json().catch(() => null)) as { error?: string } | null
-    throw new Error(problem?.error ?? `L'API a répondu ${response.status}`)
+    throw new Error(problem?.error ?? `L'API a rÃ©pondu ${response.status}`)
   }
   return (response.status === 204 ? undefined : await response.json()) as T
 }
@@ -335,6 +318,7 @@ export function createApi(key: string) {
     rejectProposal: (id: number) => request<Rules>(key, 'POST', `/rules/proposals/${id}/reject`, {}),
     withdrawProposal: (id: number) => request<Rules>(key, 'DELETE', `/rules/proposals/${id}`),
     deleteRule: (id: number) => request<Rules>(key, 'DELETE', `/rules/${id}`),
+    reorderRules: (ids: number[]) => request<Rules>(key, 'PUT', '/rules/order', { ids }),
 
     birthdays: () => get<Birthday[]>('/birthdays'),
     setBirthday: (month: number | null, day: number | null) => request<void>(key, 'PUT', '/me/birthday', { month, day }),
@@ -344,13 +328,6 @@ export function createApi(key: string) {
     setShare: (id: number, memberId: number, paid: boolean) => request<Gift>(key, 'PUT', `/gifts/${id}/shares/${memberId}`, { paid }),
     closeGift: (id: number) => request<Gift>(key, 'POST', `/gifts/${id}/close`, {}),
     deleteGift: (id: number) => request<void>(key, 'DELETE', `/gifts/${id}`),
-
-    awards: (year?: number) => get<Awards>(year === undefined ? '/awards' : `/awards?year=${year}`),
-    awardYears: () => get<number[]>('/awards/years'),
-    addCategory: (title: string) => request<Awards>(key, 'POST', '/awards/categories', { title }),
-    deleteCategory: (id: number) => request<Awards>(key, 'DELETE', `/awards/categories/${id}`),
-    voteCategory: (id: number, nomineeId: number | null) => request<Awards>(key, 'PUT', `/awards/categories/${id}/vote`, { nomineeId }),
-    closeAwards: (year: number) => request<Awards>(key, 'POST', '/awards/close', { year }),
 
     pushKey: () => get<{ publicKey: string }>('/push/key').then((k) => k.publicKey),
     subscribePush: (subscription: PushSubscriptionJSON) => request<void>(key, 'POST', '/push/subscriptions', subscription),

@@ -16,6 +16,8 @@ public record NewProposal(int? RuleId, string? Text);
 
 public record OpinionUpdate(bool? InFavor);
 
+public record RuleOrder(List<int>? Ids);
+
 /// <summary>Les commandements FAP : la liste en vigueur, et les propositions que l'admin tranche seul.</summary>
 public static class RuleEndpoints
 {
@@ -31,6 +33,26 @@ public static class RuleEndpoints
         api.MapPost("/rules/proposals/{id:int}/reject", Reject).AddEndpointFilter<AdminFilter>();
         api.MapDelete("/rules/proposals/{id:int}", Withdraw);
         api.MapDelete("/rules/{id:int}", DeleteRule).AddEndpointFilter<AdminFilter>();
+        api.MapPut("/rules/order", Reorder).AddEndpointFilter<AdminFilter>();
+    }
+
+    /// <summary>L'admin redéfinit l'ordre : les ids doivent être exactement ceux des commandements. Aucune notification.</summary>
+    private static async Task<IResult> Reorder(RuleOrder body, FapDb db)
+    {
+        var ids = body.Ids ?? [];
+        var rules = await db.Rules.ToListAsync();
+        if (ids.Count != rules.Count || ids.Distinct().Count() != ids.Count || !rules.All(r => ids.Contains(r.Id)))
+        {
+            return Results.BadRequest(new { error = "La liste doit contenir chaque commandement une fois, ni plus ni moins." });
+        }
+
+        for (var i = 0; i < ids.Count; i++)
+        {
+            rules.Single(r => r.Id == ids[i]).Position = i + 1;
+        }
+
+        await db.SaveChangesAsync();
+        return Results.Ok(await Snapshot(db));
     }
 
     private static async Task<RulesDto> Snapshot(FapDb db)

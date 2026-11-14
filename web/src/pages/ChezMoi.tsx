@@ -5,7 +5,7 @@ import { useSession } from '../session-context'
 
 const MAX_BEDS = 20
 
-/** La fiche « chez moi » : ce qu'il faut savoir quand les autres débarquent. */
+/** La fiche « chez-moi » : ce qu'il faut savoir quand les autres débarquent. */
 export function ChezMoiPage() {
   const { api, me } = useSession()
   const places = useLoad(() => api.places())
@@ -15,7 +15,6 @@ export function ChezMoiPage() {
   const [address, setAddress] = useState('')
   const [beds, setBeds] = useState('0')
   const [parking, setParking] = useState('')
-  const [notes, setNotes] = useState('')
   const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null)
 
   // La fiche enregistrée remplit le formulaire quand elle arrive.
@@ -25,13 +24,12 @@ export function ChezMoiPage() {
     setAddress(mine.address)
     setBeds(String(mine.beds))
     setParking(mine.parking)
-    setNotes(mine.notes)
   }, [mine])
 
   async function save(event: FormEvent) {
     event.preventDefault()
     try {
-      await api.savePlace({ name, address, beds: Number(beds), parking, notes })
+      await api.savePlace({ name, address, beds: Number(beds), parking })
       await places.reload()
       setMessage({ text: 'Enregistré.', failed: false })
     } catch (problem) {
@@ -46,7 +44,6 @@ export function ChezMoiPage() {
     setAddress('')
     setBeds('0')
     setParking('')
-    setNotes('')
     await places.reload()
     setMessage({ text: 'Fiche supprimée.', failed: false })
   }
@@ -57,7 +54,7 @@ export function ChezMoiPage() {
         <Link to="/groupe" className="muted">
           ← Le groupe
         </Link>
-        <h2 className="headline">mon chez-moi.</h2>
+        <h2 className="headline">chez-moi.</h2>
       </section>
 
       <form className="card" onSubmit={save}>
@@ -76,10 +73,6 @@ export function ChezMoiPage() {
         <label className="field">
           <span>Parking</span>
           <input value={parking} maxLength={200} onChange={(event) => setParking(event.target.value)} />
-        </label>
-        <label className="field">
-          <span>À savoir (digicode, étage, chat…)</span>
-          <textarea value={notes} maxLength={500} rows={3} onChange={(event) => setNotes(event.target.value)} />
         </label>
         {message && <p className={message.failed ? 'error' : 'muted'}>{message.text}</p>}
         <button type="submit" className="button button--primary" disabled={name.trim() === '' || beds === ''}>

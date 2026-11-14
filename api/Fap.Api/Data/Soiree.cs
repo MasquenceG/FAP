@@ -11,7 +11,6 @@ public class Place
     public int Beds { get; set; }
 
     public string Parking { get; set; } = "";
-    public string Notes { get; set; } = "";
 }
 
 /// <summary>Les +1 qu'un membre amène à une soirée. Pas de ligne, pas d'invité.</summary>

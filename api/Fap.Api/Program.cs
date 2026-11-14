@@ -89,7 +89,6 @@ members.MapTrips();
 members.MapRules();
 members.MapBirthdays();
 members.MapGifts();
-members.MapAwards();
 members.MapPush();
 
 app.Run();

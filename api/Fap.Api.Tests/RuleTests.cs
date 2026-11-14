@@ -138,6 +138,51 @@ public class RuleTests(FapApp app) : IClassFixture<FapApp>
         Assert.DoesNotContain(withdrawn.Proposals, p => p.Id == proposal.Id);
     }
 
+    private async Task<List<RuleDto>> CurrentRulesAsync() =>
+        (await (await As("Rider")).GetAsync<RulesDto>("/api/rules")).Rules.ToList();
+
+    private async Task<HttpResponseMessage> OrderAsync(string who, IEnumerable<int> ids) =>
+        await (await As(who)).PutAsync("/api/rules/order", new RuleOrder(ids.ToList()));
+
+    [Fact]
+    public async Task L_admin_redefinit_l_ordre_et_un_nouveau_commandement_arrive_en_dernier()
+    {
+        await AcceptNewAsync("Ordre A");
+        await AcceptNewAsync("Ordre B");
+        var before = await CurrentRulesAsync();
+        Assert.Equal(before.OrderBy(r => r.Position).ThenBy(r => r.Id).Select(r => r.Id), before.Select(r => r.Id));
+
+        var reversed = before.Select(r => r.Id).Reverse().ToList();
+        app.Pushes.Sent.Clear();
+        var response = await OrderAsync("Masquence", reversed);
+        var after = await response.ReadAsync<RulesDto>();
+
+        Assert.Equal(reversed, after.Rules.Select(r => r.Id));
+        Assert.Equal(Enumerable.Range(1, reversed.Count), after.Rules.Select(r => r.Position));
+        Assert.Equal(reversed, (await CurrentRulesAsync()).Select(r => r.Id));
+        Assert.Empty(app.Pushes.Sent);
+
+        var added = await AcceptNewAsync("Ordre C");
+        Assert.Equal("Ordre C", added.Rules.Last().Text);
+        Assert.Equal(reversed, added.Rules.Take(reversed.Count).Select(r => r.Id));
+    }
+
+    [Fact]
+    public async Task Seul_l_admin_reordonne_et_la_liste_doit_etre_exacte()
+    {
+        await AcceptNewAsync("Exact A");
+        await AcceptNewAsync("Exact B");
+        var ids = (await CurrentRulesAsync()).Select(r => r.Id).ToList();
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await OrderAsync("Kiki", ids)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await OrderAsync("Masquence", ids.Skip(1))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await OrderAsync("Masquence", ids.Append(99999))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await OrderAsync("Masquence", ids.Skip(1).Append(99999))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await OrderAsync("Masquence", ids.Skip(1).Append(ids[1]))).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await (await As("Masquence")).PutAsync("/api/rules/order", new { })).StatusCode);
+        Assert.Equal(ids, (await CurrentRulesAsync()).Select(r => r.Id));
+    }
+
     [Fact]
     public async Task Supprimer_une_regle_emporte_les_propositions_qui_la_visaient()
     {

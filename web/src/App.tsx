@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createApi, UnauthorizedError } from './api'
 import { MemberIcon } from './MemberIcon'
 import { AnniversairesPage } from './pages/Anniversaires'
-import { AwardsPage } from './pages/Awards'
 import { CagnottesPage } from './pages/Cagnottes'
 import { ChezMoiPage } from './pages/ChezMoi'
 import { CommandementsPage } from './pages/Commandements'
@@ -166,8 +165,6 @@ function Screens() {
           <CagnottesPage />
         ) : path === '/groupe/roue' ? (
           <RouePage />
-        ) : path === '/groupe/awards' ? (
-          <AwardsPage />
         ) : path === '/groupe/chez-moi' ? (
           <ChezMoiPage />
         ) : path === '/groupe/soirees' ? (

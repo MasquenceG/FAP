@@ -58,7 +58,8 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 - [x] Rappels d'anniversaires
 - [x] Cagnotte cadeau : qui a acheté, combien, qui a remboursé ; cachée au fêté
 - [x] Roue de décision
-- [x] FAP Awards annuels : catégories proposées par tous, vote de tous
+- [x] Ordre des commandements redéfinissable par l'admin
+- ~~FAP Awards annuels~~ : retiré à la demande du groupe (V4, retours)
 
 ## Hors périmètre
 

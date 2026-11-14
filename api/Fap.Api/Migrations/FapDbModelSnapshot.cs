@@ -51,52 +51,6 @@ namespace Fap.Api.Migrations
                     b.ToTable("AvailabilityOverrides");
                 });
 
-            modelBuilder.Entity("Fap.Api.Data.AwardCategory", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("ProposedById")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Year")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProposedById");
-
-                    b.HasIndex("Year");
-
-                    b.ToTable("AwardCategories");
-                });
-
-            modelBuilder.Entity("Fap.Api.Data.AwardVote", b =>
-                {
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("VoterId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("NomineeId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("CategoryId", "VoterId");
-
-                    b.HasIndex("NomineeId");
-
-                    b.HasIndex("VoterId");
-
-                    b.ToTable("AwardVotes");
-                });
-
             modelBuilder.Entity("Fap.Api.Data.EventGuest", b =>
                 {
                     b.Property<int>("PollId")
@@ -265,11 +219,6 @@ namespace Fap.Api.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(60)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Notes")
-                        .IsRequired()
-                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Parking")
@@ -695,36 +644,6 @@ namespace Fap.Api.Migrations
                     b.HasOne("Fap.Api.Data.Member", null)
                         .WithMany()
                         .HasForeignKey("MemberId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Fap.Api.Data.AwardCategory", b =>
-                {
-                    b.HasOne("Fap.Api.Data.Member", null)
-                        .WithMany()
-                        .HasForeignKey("ProposedById")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Fap.Api.Data.AwardVote", b =>
-                {
-                    b.HasOne("Fap.Api.Data.AwardCategory", null)
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Fap.Api.Data.Member", null)
-                        .WithMany()
-                        .HasForeignKey("NomineeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Fap.Api.Data.Member", null)
-                        .WithMany()
-                        .HasForeignKey("VoterId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

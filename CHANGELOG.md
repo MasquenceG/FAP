@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Modifié et retiré (V4, retours du groupe)
+
+- Chez-moi : la section s'appelle désormais « Chez-moi » (Groupe et titre de page) et le champ « À savoir » disparaît de la fiche lieu (formulaire, API, carte de soirée, base).
+- Les FAP Awards sont retirés à la demande du groupe : page, routes `/api/awards`, tables et clôtures d'année en base. La page Groupe liste six entrées.
+- Commandements : l'admin réordonne les commandements acceptés avec des boutons monter et descendre (`PUT /api/rules/order`, ids exactement ceux des commandements, sinon 400, aucune notification). Un commandement accepté arrive toujours en dernier.
+- Migration `RetoursV4` : supprime les tables des awards, les lignes `AppSettings` `awards.%` et la colonne `Places.Notes`.
+
 ### Ajouté (V4, la vie du groupe)
 
 - Commandements FAP (Groupe > Les commandements) : la liste des règles en vigueur, sans historique. N'importe qui propose une règle ou une modification (140 caractères, 10 propositions en attente au plus) ; chacun lève un pouce pour ou contre, à titre consultatif ; seul l'admin accepte (la règle arrive en fin de liste, ou remplace le texte de celle visée) ou refuse (sans laisser de trace). L'auteur peut retirer sa proposition, l'admin supprime une règle (et les propositions qui la visaient). Notifications : l'admin est prévenu d'une proposition, les 4 autres d'une règle acceptée.
