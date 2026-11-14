@@ -169,7 +169,7 @@ function WallOfShame({ polls }: { polls: Poll[] }) {
 
   return (
     <section className="card card--shame">
-      <h3>Mur de la honte</h3>
+      <h3>Tocards :</h3>
       {culprits.map(({ poll, days, member }) => (
         <Link key={`${poll.id}/${member!.id}`} to={`/sondages/${poll.id}`} className="line">
           <MemberIcon icon={member!.icon} name={member!.name} />
