@@ -1,12 +1,10 @@
 import type { Availability, CalendarSlot, Member, Weekend } from '../api'
-import { shortSlotLabel, slotKey, weekendLabel } from '../dates'
+import { slotKey, slotName, weekendLabel } from '../dates'
 import { useLoad } from '../hooks'
-import { IconRow, type IconState } from '../MemberIcon'
+import { IconStack } from '../MemberIcon'
 import { useSession } from '../session-context'
 
 const WEEKS = 8
-
-const ICON_STATE: Record<Availability, IconState> = { free: 'on', busy: 'off', unknown: 'unknown' }
 
 export function DisposPage() {
   const { api, me, members } = useSession()
@@ -37,11 +35,12 @@ export function DisposPage() {
 
   return (
     <>
-      <h2>Mes dispos</h2>
-      <p className="legend muted">
-        Touche un créneau pour dire que tu es dispo, retouche-le pour l'enlever. Le bouton du week-end prend ou
-        enlève les trois d'un coup.
-      </p>
+      <section className="hello">
+        <h2 className="headline">t'es là quand ?</h2>
+        <p className="legend muted">
+          Touche un créneau pour dire que tu viens. Le bouton prend ou enlève tout le week-end.
+        </p>
+      </section>
 
       {calendar.error && <p className="muted">{calendar.error}</p>}
       {calendar.data?.map((weekend) => (
@@ -77,12 +76,17 @@ function WeekendCard({
     <section className="card">
       <div className="row">
         <h3 className="row__label">{weekendLabel(weekend.friday)}</h3>
-        <button type="button" className="button button--small" onClick={() => onWeekend(anyFree ? 'busy' : 'free')}>
+        <button
+          type="button"
+          className={anyFree ? 'button button--small button--danger' : 'button button--small button--accent'}
+          onClick={() => onWeekend(anyFree ? 'busy' : 'free')}
+        >
           {anyFree ? 'Pas dispo' : 'Dispo'}
         </button>
       </div>
       {weekend.slots.map((slot) => {
-        const free = slot.statuses.filter((s) => s.status === 'free').length
+        // On ne montre que ceux qui viennent : c'est ce qui compte pour choisir une date.
+        const free = members.filter((m) => slot.statuses.some((s) => s.memberId === m.id && s.status === 'free'))
         return (
           <button
             key={slotKey(slot)}
@@ -91,12 +95,9 @@ function WeekendCard({
             aria-pressed={isFree(slot)}
             onClick={() => onToggle(slot)}
           >
-            <span className="slot__label">{shortSlotLabel(slot)}</span>
-            <IconRow
-              members={members}
-              stateOf={(member) => ICON_STATE[slot.statuses.find((s) => s.memberId === member.id)?.status ?? 'unknown']}
-            />
-            <span className={free >= 3 ? 'count count--ok' : 'count'}>{free}/5</span>
+            <span className="slot__label">{slotName(slot)}</span>
+            <IconStack members={free} />
+            <span className="count">{free.length}/5</span>
           </button>
         )
       })}

@@ -4,7 +4,7 @@ import type { Member } from './api'
 const SPRITES = new Set(['pc', 'mammoth', 'helmet', 'grapes', 'parachute'])
 
 // Taille affichée : toujours un multiple entier de 16, pour garder des pixels nets.
-const SPRITE_PX = { sm: 16, md: 32, lg: 48 }
+const SPRITE_PX = { sm: 16, md: 32, lg: 32 }
 
 /** `on` : dispo ou oui. `maybe` : si besoin. `off` : pris ou non. `unknown` : pas de réponse. */
 export type IconState = 'plain' | 'on' | 'maybe' | 'off' | 'unknown'
@@ -32,6 +32,17 @@ export function MemberIcon({
       ) : (
         '?'
       )}
+    </span>
+  )
+}
+
+/** Une pile d'icônes qui se chevauchent : ceux qui sont là, sans les absents. */
+export function IconStack({ members, size = 'sm' }: { members: Member[]; size?: 'sm' | 'md' }) {
+  return (
+    <span className="icon-stack">
+      {members.map((member) => (
+        <MemberIcon key={member.id} icon={member.icon} name={member.name} size={size} />
+      ))}
     </span>
   )
 }

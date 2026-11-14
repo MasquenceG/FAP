@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { createApi, UnauthorizedError } from './api'
+import { MemberIcon } from './MemberIcon'
 import { DisposPage } from './pages/Dispos'
 import { HomePage } from './pages/Home'
 import { NewPollPage } from './pages/NewPoll'
@@ -55,13 +56,15 @@ export function App() {
   return (
     <div className="app">
       <header className="app__header">
-        <img src="/logo.svg" alt="" className="app__logo" />
-        <h1>FAP</h1>
+        <h1 className="wordmark">fap.</h1>
+        {state.status === 'ready' && (
+          <MemberIcon icon={state.session.me.icon} name={state.session.me.name} size="lg" />
+        )}
       </header>
       {state.status === 'loading' && <p className="muted">Ça charge…</p>}
       {state.status === 'no-key' && (
         <>
-          <Notice title="Il te faut ton lien perso">
+          <Notice title="il te faut ton lien perso.">
             Ici on n'entre pas avec un mot de passe. Demande ton lien à Masquence et ouvre-le sur ce téléphone.
           </Notice>
           <PasteLink onSaved={() => setAttempt((n) => n + 1)} />
@@ -69,11 +72,11 @@ export function App() {
       )}
       {state.status === 'bad-key' && (
         <>
-          <Notice title="Ce lien ne marche plus">Demande un nouveau lien à Masquence.</Notice>
+          <Notice title="ce lien ne marche plus.">Demande un nouveau lien à Masquence.</Notice>
           <PasteLink onSaved={() => setAttempt((n) => n + 1)} />
         </>
       )}
-      {state.status === 'error' && <Notice title="Le serveur boude">Réessaie dans un instant.</Notice>}
+      {state.status === 'error' && <Notice title="le serveur boude.">Réessaie dans un instant.</Notice>}
       {state.status === 'ready' && (
         <SessionContext.Provider value={state.session}>
           <Screens />
@@ -85,8 +88,8 @@ export function App() {
 
 function Notice({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="card">
-      <h2>{title}</h2>
+    <section className="hello">
+      <h2 className="headline">{title}</h2>
       <p className="muted">{children}</p>
     </section>
   )

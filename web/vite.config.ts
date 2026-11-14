@@ -29,8 +29,8 @@ export default defineConfig({
         lang: 'fr',
         display: 'standalone',
         start_url: '/',
-        background_color: '#0e0f13',
-        theme_color: '#0e0f13',
+        background_color: '#1c1220',
+        theme_color: '#1c1220',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

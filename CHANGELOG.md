@@ -6,6 +6,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Modifié
 
+- Nouveau style « Apéro », plus chaleureux : fond aubergine, orange et crème, titres en Bricolage Grotesque, formes rondes. La prochaine date s'affiche comme un billet, les choses à faire comme de grosses pilules orange, la navigation flotte en bas de l'écran. Le ton des textes est plus familier (« t'es là quand ? », « fait le mort »).
+- Dans les listes de créneaux, on ne voit plus que ceux qui sont dispo, en pile ; la différence entre « pas dispo » et « on ne sait pas » n'est plus affichée.
+- Icône de l'appli aux nouvelles couleurs.
 - Écran Dispos simplifié : on touche un créneau pour se dire dispo ou l'enlever, et le bouton du week-end prend ou enlève les trois créneaux d'un coup.
 
 ### Retiré

@@ -22,11 +22,38 @@ export const partLabel = (part: DayPart) => (part === 'day' ? 'journée' : 'soir
 /** « Vendredi 20 novembre · soir » */
 export const slotLabel = (slot: SlotRef) => `${capitalize(longDay.format(parseDate(slot.date)))} · ${partLabel(slot.part)}`
 
-/** « Ven soir » : sans le point de l'abréviation, pour tenir sur une ligne à côté des 5 icônes. */
-export const shortSlotLabel = (slot: SlotRef) =>
-  `${capitalize(shortDay.format(parseDate(slot.date)).replace('.', ''))} ${partLabel(slot.part)}`
+const weekdayOnly = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' })
 
-/** « Week-end du 20 novembre » */
-export const weekendLabel = (friday: string) => `Week-end du ${dayMonth.format(parseDate(friday))}`
+/** « Vendredi soir », « Samedi journée » : le nom d'un créneau dans une carte qui porte déjà la date. */
+export const slotName = (slot: SlotRef) =>
+  `${capitalize(weekdayOnly.format(parseDate(slot.date)))} ${partLabel(slot.part)}`
+
+/** « 20 – 21 novembre », ou « 30 novembre – 1 décembre » à cheval sur deux mois. */
+export function weekendLabel(friday: string): string {
+  const start = parseDate(friday)
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1)
+  return start.getMonth() === end.getMonth()
+    ? `${start.getDate()} – ${dayMonth.format(end)}`
+    : `${dayMonth.format(start)} – ${dayMonth.format(end)}`
+}
+
+const monthShort = new Intl.DateTimeFormat('fr-FR', { month: 'short' })
+
+/** Les trois lignes du talon d'un ticket : « ven. », « 20 », « nov. ». */
+export function ticketParts(iso: string) {
+  const date = parseDate(iso)
+  return { weekday: shortDay.format(date), day: date.getDate(), month: monthShort.format(date) }
+}
+
+/** Dans combien de temps, dit comme à l'oral : « ce soir », « vendredi », « le 20 novembre ». */
+export function whenLabel(slot: SlotRef): string {
+  const date = parseDate(slot.date)
+  const today = new Date()
+  const days = Math.round((date.getTime() - new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) / 86_400_000)
+  if (days === 0) return slot.part === 'evening' ? 'ce soir' : "aujourd'hui"
+  if (days === 1) return 'demain'
+  if (days > 1 && days < 7) return weekdayOnly.format(date)
+  return `le ${dayMonth.format(date)}`
+}
 
 export const slotKey = (slot: SlotRef) => `${slot.date}/${slot.part}`

@@ -46,10 +46,10 @@ export function PollPage({ id }: { id: number }) {
 
   return (
     <>
-      <div>
-        <h2>{poll.title}</h2>
+      <section className="hello">
         <p className="muted">Lancé par {creator?.name ?? '?'}</p>
-      </div>
+        <h2 className="headline">{poll.title}</h2>
+      </section>
 
       <Status poll={poll} />
       {poll.status !== 'cancelled' && <Share poll={poll} />}

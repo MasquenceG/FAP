@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import type { MemberLink, Poll } from '../api'
-import { slotLabel } from '../dates'
+import type { MemberLink, Poll, PollSlot } from '../api'
+import { ticketParts, whenLabel } from '../dates'
 import { useLoad } from '../hooks'
-import { MemberIcon } from '../MemberIcon'
-import { lockedSlot } from '../polls'
+import { IconStack, MemberIcon } from '../MemberIcon'
+import { attendees, lockedSlot } from '../polls'
 import { Link } from '../router'
 import { useSession } from '../session-context'
 import { InstallCard, NotificationsCard } from './DeviceCards'
 
 export function HomePage() {
-  const { api, me, members } = useSession()
+  const { api, me } = useSession()
   const polls = useLoad(() => api.polls())
   const links = useLoad(() => (me.isAdmin ? api.links() : Promise.resolve([])))
 
@@ -18,41 +18,32 @@ export function HomePage() {
   const waiting = open.filter((poll) => !poll.missingMemberIds.includes(me.id))
   const next = polls.data?.find((poll) => poll.status === 'locked')
   const nextSlot = next && lockedSlot(next)
-  const upToDate = polls.data !== null && toAnswer.length === 0
+
+  // La phrase d'accueil dit l'essentiel : une date calée, une réponse attendue, ou rien.
+  const headline = nextSlot
+    ? `on se voit ${whenLabel(nextSlot)}.`
+    : toAnswer.length > 0
+      ? 'on attend ta réponse.'
+      : 'rien de prévu. pour l’instant.'
 
   return (
     <>
       <section className="hello">
-        <MemberIcon icon={me.icon} name={me.name} size="lg" />
-        <div>
-          <p className="muted">Salut</p>
-          <h2>{me.name}</h2>
-        </div>
+        <p className="muted">Salut {me.name},</p>
+        <h2 className="headline">{polls.data ? headline : ' '}</h2>
       </section>
 
-      {next && nextSlot && (
-        <Link to={`/sondages/${next.id}`} className="banner banner--ok">
-          <strong>Prochaine date : {next.title}</strong>
-          <span>{slotLabel(nextSlot)}</span>
-          <span className="icon-row">
-            {members
-              .filter((m) => nextSlot.votes.some((v) => v.memberId === m.id && v.answer !== 'no'))
-              .map((m) => (
-                <MemberIcon key={m.id} icon={m.icon} name={m.name} size="sm" />
-              ))}
-          </span>
-        </Link>
-      )}
+      {next && nextSlot && <Ticket poll={next} slot={nextSlot} />}
 
-      <section className="card">
+      <section className="section">
         <h3>À toi de jouer</h3>
         {toAnswer.map((poll) => (
           <Link key={poll.id} to={`/sondages/${poll.id}`} className="todo">
-            <span>Réponds au sondage « {poll.title} »</span>
-            <span aria-hidden="true">›</span>
+            <span className="todo__label">Réponds au sondage {quoted(poll.title)}</span>
+            <Arrow />
           </Link>
         ))}
-        {upToDate && <p className="muted">Rien à faire, t'es à jour.</p>}
+        {polls.data && toAnswer.length === 0 && <p className="muted">Rien à faire, t'es à jour.</p>}
       </section>
 
       {waiting.length > 0 && (
@@ -64,16 +55,56 @@ export function HomePage() {
         </section>
       )}
 
+      <WallOfShame polls={open} />
+
       <Link to="/sondages/nouveau" className="button button--primary">
         Lancer un sondage
       </Link>
 
-      <WallOfShame polls={open} />
       <NotificationsCard />
       <InstallCard />
 
       {links.data && links.data.length > 0 && <Links links={links.data} />}
     </>
+  )
+}
+
+/** Guillemets français avec espaces insécables, pour qu'un » ne se retrouve jamais seul à la ligne. */
+const quoted = (text: string) => `« ${text} »`
+
+function Arrow() {
+  return (
+    <span className="todo__arrow" aria-hidden="true">
+      <svg viewBox="0 0 18 18">
+        <path d="M4 9h10M10 5l4 4-4 4" />
+      </svg>
+    </span>
+  )
+}
+
+/** La prochaine date calée, présentée comme un billet. */
+function Ticket({ poll, slot }: { poll: Poll; slot: PollSlot }) {
+  const { members } = useSession()
+  const { weekday, day, month } = ticketParts(slot.date)
+  const present = attendees(slot)
+  const coming = members.filter((m) => slot.votes.some((v) => v.memberId === m.id && v.answer !== 'no'))
+
+  return (
+    <Link to={`/sondages/${poll.id}`} className="ticket">
+      <span className="ticket__stub">
+        <span>{weekday}</span>
+        <span className="ticket__day">{day}</span>
+        <span>{month}</span>
+      </span>
+      <span className="ticket__body">
+        <span className="ticket__label">C'EST CALÉ</span>
+        <span className="ticket__title">{poll.title}</span>
+        <span>
+          En {slot.part === 'evening' ? 'soirée' : 'journée'} · {present} présent{present > 1 ? 's' : ''}
+        </span>
+        <IconStack members={coming} />
+      </span>
+    </Link>
   )
 }
 
@@ -94,17 +125,14 @@ function WallOfShame({ polls }: { polls: Poll[] }) {
   if (culprits.length === 0) return null
 
   return (
-    <section className="card">
+    <section className="card card--shame">
       <h3>Mur de la honte</h3>
       {culprits.map(({ poll, days, member }) => (
-        <Link key={`${poll.id}/${member!.id}`} to={`/sondages/${poll.id}`} className="row">
-          <MemberIcon icon={member!.icon} name={member!.name} size="sm" />
+        <Link key={`${poll.id}/${member!.id}`} to={`/sondages/${poll.id}`} className="line">
+          <MemberIcon icon={member!.icon} name={member!.name} />
           <span className="row__label">
-            {member!.name}
-            <small className="muted">
-              {' '}
-              ignore « {poll.title} » depuis {days} jour{days > 1 ? 's' : ''}
-            </small>
+            <strong>{member!.name}</strong> fait le mort sur {quoted(poll.title)} depuis {days} jour
+            {days > 1 ? 's' : ''}
           </span>
         </Link>
       ))}
@@ -116,16 +144,12 @@ function Waiting({ poll }: { poll: Poll }) {
   const { members } = useSession()
   const missing = members.filter((m) => poll.missingMemberIds.includes(m.id))
   return (
-    <Link to={`/sondages/${poll.id}`} className="todo">
-      <span>
-        {poll.title}
+    <Link to={`/sondages/${poll.id}`} className="line">
+      <span className="row__label">
+        <strong>{poll.title}</strong>
         <small className="muted">{missing.length > 0 ? 'On attend encore' : 'Tout le monde a répondu'}</small>
       </span>
-      <span className="icon-row">
-        {missing.map((m) => (
-          <MemberIcon key={m.id} icon={m.icon} name={m.name} size="sm" />
-        ))}
-      </span>
+      <IconStack members={missing} />
     </Link>
   )
 }

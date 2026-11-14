@@ -17,6 +17,7 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 - **Sondage de date** : présents = « oui » + « si besoin ». Quand les 5 ont répondu à tous les créneaux, le meilleur (le plus de « oui », puis de « si besoin », puis le plus proche) est calé s'il réunit 3 présents. Le créateur ou l'admin peut caler avant, ou annuler. La règle vit dans `PollRules` (API) et est reprise dans `web/src/polls.ts` pour l'affichage.
 - **Relances** : une par jour au maximum.
 - **Interface** : PWA mobile d'abord, dark mode par défaut, textes en français, tutoiement, humour de potes.
+- **Style « Apéro »** (choisi le 2026-11-13 parmi trois directions, l'ancien style étant jugé « outil générique, sans âme ») : fond aubergine, orange et crème, titres en Bricolage Grotesque, texte en DM Sans, formes rondes, grands titres en minuscules sur le ton de la conversation. Les couleurs et polices sont les variables en tête de `web/src/styles.css` : ne pas en introduire d'autres. Les maquettes d'origine sont sur https://claude.ai/artifact/LsAWrHtMPxJ37GVYc3UpKd.
 - **Pas de messagerie** : l'intégration Messenger se limite aux liens à aperçu riche et au bouton de partage. Pas de bot non officiel.
 - **iOS** : le push ne marche que PWA installée sur l'écran d'accueil (iOS 16.4+), d'où l'écran d'installation guidée.
 

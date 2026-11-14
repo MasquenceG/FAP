@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { CalendarSlot, DayPart, SlotRef } from '../api'
-import { shortSlotLabel, slotKey, slotLabel, toIso, weekendLabel } from '../dates'
+import { slotKey, slotLabel, slotName, toIso, weekendLabel } from '../dates'
 import { useLoad } from '../hooks'
-import { IconRow } from '../MemberIcon'
+import { IconStack } from '../MemberIcon'
 import { navigate } from '../router'
 import { useSession } from '../session-context'
 
@@ -66,7 +66,13 @@ export function NewPollPage() {
 
   return (
     <>
-      <h2>Nouveau sondage</h2>
+      <section className="hello">
+        <h2 className="headline">on fait quoi ?</h2>
+        <p className="legend muted">
+          Touche les créneaux à proposer ({MAX_SLOTS} au plus). Les meilleurs d'après les dispos de chacun sont
+          déjà pris, en orange.
+        </p>
+      </section>
 
       <section className="card">
         <label className="field">
@@ -75,16 +81,11 @@ export function NewPollPage() {
         </label>
       </section>
 
-      <p className="legend muted">
-        Touche les créneaux à proposer ({MAX_SLOTS} au plus). Les meilleurs d'après les dispos de chacun sont déjà
-        sélectionnés, en violet.
-      </p>
-
       {calendar.data?.map((weekend) => (
         <section key={weekend.friday} className="card">
           <h3>{weekendLabel(weekend.friday)}</h3>
           {weekend.slots.map((slot) => {
-            const free = freeCount(slot)
+            const free = members.filter((m) => slot.statuses.some((s) => s.memberId === m.id && s.status === 'free'))
             return (
               <button
                 key={slotKey(slot)}
@@ -93,15 +94,9 @@ export function NewPollPage() {
                 aria-pressed={picked.has(slotKey(slot))}
                 onClick={() => toggle(slot)}
               >
-                <span className="slot__label">{shortSlotLabel(slot)}</span>
-                <IconRow
-                  members={members}
-                  stateOf={(member) => {
-                    const status = slot.statuses.find((s) => s.memberId === member.id)?.status
-                    return status === 'free' ? 'on' : status === 'busy' ? 'off' : 'unknown'
-                  }}
-                />
-                <span className={free >= MIN_ATTENDEES ? 'count count--ok' : 'count'}>{free}/5</span>
+                <span className="slot__label">{slotName(slot)}</span>
+                <IconStack members={free} />
+                <span className="count">{free.length}/5</span>
               </button>
             )
           })}
