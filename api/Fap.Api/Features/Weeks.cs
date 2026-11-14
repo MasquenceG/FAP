@@ -47,9 +47,12 @@ public static class WeekRules
         return today.AddDays(days == 0 ? 7 : days);
     }
 
-    /// <summary>Les prochaines semaines, d'un samedi à l'autre.</summary>
+    /// <summary>Des vacances ne se calent pas à la dernière minute : on saute les 6 premières semaines.</summary>
+    public const int LeadWeeks = 6;
+
+    /// <summary>Les semaines proposées, d'un samedi à l'autre, à partir de <see cref="LeadWeeks"/> semaines d'avance.</summary>
     public static List<DateOnly> Upcoming(DateOnly today, int count) =>
-        Enumerable.Range(0, count).Select(i => NextSaturday(today).AddDays(7 * i)).ToList();
+        Enumerable.Range(LeadWeeks, count).Select(i => NextSaturday(today).AddDays(7 * i)).ToList();
 }
 
 public record WeekStatusDto(int MemberId, WeekStatus? Status);

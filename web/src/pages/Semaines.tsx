@@ -14,7 +14,7 @@ const CHOICES: { status: WeekStatus; label: string; className: string }[] = [
 /** Une semaine « tient » pour quelqu'un s'il est possible ou si ses congés sont posés. */
 const holds = (status: WeekStatus | null) => status === 'possible' || status === 'booked'
 
-/** Les 26 prochaines semaines : chacun dit lesquelles lui vont, pour choisir les vacances. */
+/** 26 semaines, à partir de 6 semaines d'avance :chacun dit lesquelles lui vont, pour choisir les vacances. */
 export function SemainesPage() {
   const { api, me, members } = useSession()
   const weeks = useLoad(() => api.weeks(26))

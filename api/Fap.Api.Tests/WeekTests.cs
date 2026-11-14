@@ -74,7 +74,7 @@ public class WeekTests(FapApp app) : IClassFixture<FapApp>
         Assert.All(weeks, w => Assert.Equal(DayOfWeek.Saturday, w.WeekStart.DayOfWeek));
         Assert.All(weeks, w => Assert.Equal(5, w.Statuses.Count));
         Assert.All(weeks, w => Assert.All(w.Statuses, s => Assert.Null(s.Status)));
-        Assert.True(weeks[0].WeekStart > DateOnly.FromDateTime(DateTime.UtcNow));
+        Assert.True(weeks[0].WeekStart > DateOnly.FromDateTime(DateTime.UtcNow).AddDays(7 * WeekRules.LeadWeeks));
         Assert.Equal(weeks[0].WeekStart.AddDays(7), weeks[1].WeekStart);
         Assert.Equal(52, (await clients["Kiki"].GetAsync<WeekDto[]>("/api/weeks?count=200")).Length);
     }

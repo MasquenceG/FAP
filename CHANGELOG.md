@@ -9,6 +9,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Chez-moi : la section s'appelle désormais « Chez-moi » (Groupe et titre de page) et le champ « À savoir » disparaît de la fiche lieu (formulaire, API, carte de soirée, base).
 - Les FAP Awards sont retirés à la demande du groupe : page, routes `/api/awards`, tables et clôtures d'année en base. La page Groupe liste six entrées.
 - Commandements : l'admin réordonne les commandements acceptés avec des boutons monter et descendre (`PUT /api/rules/order`, ids exactement ceux des commandements, sinon 400, aucune notification). Un commandement accepté arrive toujours en dernier.
+- Semaines de vacances : la liste (Mes semaines et semaines suggérées d'un voyage) commence 6 semaines après le prochain samedi au lieu de la semaine qui vient (`WeekRules.LeadWeeks`).
 - Migration `RetoursV4` : supprime les tables des awards, les lignes `AppSettings` `awards.%` et la colonne `Places.Notes`.
 
 ### Ajouté (V4, la vie du groupe)
