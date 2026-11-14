@@ -13,6 +13,18 @@ public class ApiTests(FapApp app) : IClassFixture<FapApp>
     }
 
     [Theory]
+    [InlineData("https://fap.test", true)]
+    [InlineData("https://ancien.fap.test", true)]
+    [InlineData("https://ailleurs.test", false)]
+    public async Task Le_cors_n_autorise_que_les_adresses_du_front(string origin, bool allowed)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/health");
+        request.Headers.Add("Origin", origin);
+        var response = await app.CreateClient().SendAsync(request);
+        Assert.Equal(allowed, response.Headers.TryGetValues("Access-Control-Allow-Origin", out var values) && values.Single() == origin);
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("cle-inconnue")]
     public async Task Sans_cle_valide_c_est_401(string? key)

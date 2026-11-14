@@ -37,6 +37,7 @@ public sealed class FapApp : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Fap", $"Data Source={_dbPath};Pooling=False");
         builder.UseSetting("App:AdminKey", AdminKey);
         builder.UseSetting("App:PublicUrl", "https://fap.test/");
+        builder.UseSetting("App:ExtraOrigins", "https://ancien.fap.test/");
         builder.UseSetting("Reminders:Enabled", "false");
         builder.ConfigureTestServices(services =>
         {

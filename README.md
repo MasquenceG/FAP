@@ -27,7 +27,7 @@ La V1 tourne en local : dispos de chacun, sondages de date, date calée automati
 
 ## En ligne
 
-- Front : https://ashy-forest-0a5055603.8.azurestaticapps.net
+- Front : https://fap.masquence.fr (CNAME vers https://ashy-forest-0a5055603.8.azurestaticapps.net, qui marche aussi ; paramètre `customDomain` du Bicep). Les liens personnels et de partage sont construits sur le domaine perso (`App__PublicUrl`), l'adresse Azure reste autorisée en CORS (`App__ExtraOrigins`).
 - API : https://fap-api.livelysand-4b99ee8b.francecentral.azurecontainerapps.io
 - Tout est dans le groupe de ressources `rg-fap` (France Central) : Static Web App, Container App, registre d'images, stockage de la base, journaux.
 
@@ -40,7 +40,7 @@ powershell -ExecutionPolicy Bypass -File infra/deploy.ps1
 Afficher ton lien personnel d'admin en production (il donne accès aux liens des quatre autres) :
 
 ```bash
-"https://ashy-forest-0a5055603.8.azurestaticapps.net/#k=" + (az containerapp secret show -n fap-api -g rg-fap --secret-name admin-key --query value -o tsv)
+"https://fap.masquence.fr/#k=" + (az containerapp secret show -n fap-api -g rg-fap --secret-name admin-key --query value -o tsv)
 ```
 
 ## Développement

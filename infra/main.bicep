@@ -19,7 +19,12 @@ param deployApi bool = true
 @secure()
 param adminKey string = ''
 
+@description('Domaine perso du front (CNAME vers la Static Web App déjà en place). Vide : adresse Azure seule.')
+param customDomain string = 'fap.masquence.fr'
+
 var suffix = uniqueString(resourceGroup().id)
+var defaultWebUrl = 'https://${web.properties.defaultHostname}'
+var publicUrl = empty(customDomain) ? defaultWebUrl : 'https://${customDomain}'
 var shareName = 'fap-data'
 
 resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
@@ -41,6 +46,11 @@ resource web 'Microsoft.Web/staticSites@2023-12-01' = {
     tier: 'Free'
   }
   properties: {}
+
+  resource domain 'customDomains' = if (!empty(customDomain)) {
+    name: customDomain
+    properties: {}
+  }
 }
 
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
@@ -144,7 +154,12 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = if (deployApi) {
           env: [
             {
               name: 'App__PublicUrl'
-              value: 'https://${web.properties.defaultHostname}'
+              value: publicUrl
+            }
+            {
+              // L'adresse Azure d'origine reste utilisable derrière le domaine perso.
+              name: 'App__ExtraOrigins'
+              value: defaultWebUrl
             }
             {
               name: 'App__AdminKey'
@@ -177,7 +192,7 @@ resource api 'Microsoft.App/containerApps@2024-03-01' = if (deployApi) {
   }
 }
 
-output webUrl string = 'https://${web.properties.defaultHostname}'
+output webUrl string = publicUrl
 output apiUrl string = deployApi ? 'https://${api!.properties.configuration.ingress.fqdn}' : ''
 output staticWebAppName string = web.name
 output registryName string = registry.name

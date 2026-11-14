@@ -19,8 +19,12 @@ builder.Services.AddDbContext<FapDb>(options =>
 
 // URL publique du front : sert à construire les liens personnels et à autoriser le front en CORS.
 var publicUrl = (builder.Configuration["App:PublicUrl"] ?? "http://localhost:5173").TrimEnd('/');
+// Autres adresses du même front (l'adresse Azure d'origine derrière le domaine perso), séparées par des virgules.
+var extraOrigins = (builder.Configuration["App:ExtraOrigins"] ?? "")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    .Select(origin => origin.TrimEnd('/'));
 builder.Services.AddCors(cors => cors.AddDefaultPolicy(policy =>
-    policy.WithOrigins(publicUrl).AllowAnyMethod().AllowAnyHeader()));
+    policy.WithOrigins([publicUrl, .. extraOrigins]).AllowAnyMethod().AllowAnyHeader()));
 
 builder.Services.AddSingleton<VapidKeys>();
 builder.Services.AddSingleton<IPushSender, WebPushSender>();

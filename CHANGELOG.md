@@ -6,6 +6,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Corrigé
 
+- Domaine perso : les liens personnels marchent sur https://fap.masquence.fr. L'API n'autorisait en CORS que l'adresse Azure du front ; `App__PublicUrl` pointe maintenant sur le domaine perso (liens personnels, partage Messenger) et `App__ExtraOrigins` garde l'adresse Azure autorisée. Le Bicep déclare le domaine (`customDomain`).
+
 - Icône de l'appli installée : plus de cadre blanc autour du logo sur Android ni sur iOS. Les icônes « maskable » et Apple ont un fond aubergine plein cadre (`web/pwa-assets.config.ts`, `npm run icons`).
 
 - Logo : le A et le P ne se chevauchent plus, l'espace est le même entre F et A qu'entre A et P.
