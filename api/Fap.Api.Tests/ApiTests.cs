@@ -46,7 +46,7 @@ public class ApiTests(FapApp app) : IClassFixture<FapApp>
     {
         var members = await app.ClientFor(FapApp.AdminKey).GetFromJsonAsync<MemberDto[]>("/api/members");
         Assert.Equal(
-            [("Masquence", "pc"), ("Mammouth", "mammoth"), ("Rider", "helmet"), ("Quent", "grapes"), ("Kiki", "parachute")],
+            [("Masquence", "pc"), ("Mammouth", "mammoth"), ("Rider", "helmet"), ("Quent", "joint"), ("Kiki", "parachute")],
             members!.Select(m => (m.Name, m.Icon)));
         Assert.Single(members!, m => m.IsAdmin);
     }

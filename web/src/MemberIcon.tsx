@@ -1,7 +1,7 @@
 import type { Member } from './api'
 
 // Sprites 16×16 en pixel art, sources dans `web/assets-src/icons` (voir le README).
-const SPRITES = new Set(['pc', 'mammoth', 'helmet', 'grapes', 'parachute'])
+const SPRITES = new Set(['pc', 'mammoth', 'helmet', 'joint', 'parachute'])
 
 // Taille affichée : toujours un multiple entier de 16, pour garder des pixels nets.
 const SPRITE_PX = { sm: 16, md: 32, lg: 32 }

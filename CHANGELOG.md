@@ -4,6 +4,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ## [Non publié]
 
+### Modifié
+
+- Icône de Quent : un joint (`joint.pxs`) à la place de la grappe de raisin. L'icône d'un membre existant est remise à jour au démarrage de l'API (`Seed`).
+
 ### Corrigé
 
 - Domaine perso : les liens personnels marchent sur https://fap.masquence.fr. L'API n'autorisait en CORS que l'adresse Azure du front ; `App__PublicUrl` pointe maintenant sur le domaine perso (liens personnels, partage Messenger) et `App__ExtraOrigins` garde l'adresse Azure autorisée. Le Bicep déclare le domaine (`customDomain`).

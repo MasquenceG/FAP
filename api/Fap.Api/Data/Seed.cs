@@ -12,7 +12,7 @@ public static class Seed
         ("Masquence", "pc", true),
         ("Mammouth", "mammoth", false),
         ("Rider", "helmet", false),
-        ("Quent", "grapes", false),
+        ("Quent", "joint", false),
         ("Kiki", "parachute", false),
     ];
 
@@ -31,6 +31,11 @@ public static class Seed
             {
                 member = new Member { Name = name, Icon = icon, IsAdmin = isAdmin, AccessKey = NewKey() };
                 db.Members.Add(member);
+            }
+            else
+            {
+                // L'icône est fixe : un changement de la liste ci-dessus se propage à la base existante.
+                member.Icon = icon;
             }
 
             if (isAdmin && !string.IsNullOrWhiteSpace(adminKey))

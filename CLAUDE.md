@@ -8,7 +8,7 @@ Périmètre et ordre de construction : [ROADMAP.md](ROADMAP.md). Détail des dé
 
 ## Règles produit à respecter
 
-- **Membres fixes** : Masquence (icône PC, seul admin), Mammouth (mammouth), Rider (casque de moto), Quent (grappe de raisin), Kiki (parachute). Pas d'inscription, pas de gestion de comptes.
+- **Membres fixes** : Masquence (icône PC, seul admin), Mammouth (mammouth), Rider (casque de moto), Quent (joint), Kiki (parachute). Pas d'inscription, pas de gestion de comptes.
 - **Accès** : un lien personnel par membre, jamais de mot de passe.
 - **Invités** : les +1 n'ont pas d'accès et ne votent pas ; c'est le membre qui les invite qui les déclare.
 - **Seuils** : une soirée est validée à partir de 3 membres présents (invités non comptés), un voyage à partir de 4.
