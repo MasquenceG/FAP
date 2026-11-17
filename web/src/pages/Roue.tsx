@@ -4,7 +4,7 @@ import { MemberIcon } from '../MemberIcon'
 import { useSession } from '../session-context'
 import { drawIndex, drawUnit, finalRotation, labelPoint, MAX_CHOICES, MAX_LABEL, MIN_CHOICES, slicePath, sliceTone } from '../wheel'
 
-// 288 px : la roue s'affiche à sa taille réelle, les icônes de 16 px restent donc nettes.
+// 288 px : la roue s'affiche à sa taille réelle, les icônes de 20 px restent donc nettes.
 const SIZE = 288
 const CENTER = SIZE / 2
 const RADIUS = 134
@@ -170,10 +170,10 @@ function Slice({ choice, index, count }: { choice: Choice; index: number; count:
       {choice.icon && (
         <image
           href={`/icons/${choice.icon}.png`}
-          x={icon.x - 8}
-          y={icon.y - 8}
-          width={16}
-          height={16}
+          x={icon.x - 10}
+          y={icon.y - 10}
+          width={20}
+          height={20}
           style={{ imageRendering: 'pixelated' }}
           transform={`rotate(${angle - 90} ${icon.x} ${icon.y})`}
         />

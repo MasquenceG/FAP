@@ -1,10 +1,10 @@
 import type { Member } from './api'
 
-// Sprites 16×16 en pixel art, sources dans `web/assets-src/icons` (voir le README).
+// Sprites 20×20 en pixel art, sources dans `web/assets-src/icons` (voir le README).
 const SPRITES = new Set(['pc', 'mammoth', 'helmet', 'joint', 'parachute'])
 
-// Taille affichée : toujours un multiple entier de 16, pour garder des pixels nets.
-const SPRITE_PX = { sm: 16, md: 32, lg: 32 }
+// Taille affichée : toujours un multiple entier de 20, pour garder des pixels nets.
+const SPRITE_PX = { sm: 20, md: 40, lg: 40 }
 
 /** `on` : dispo ou oui. `maybe` : si besoin. `off` : pris ou non. `unknown` : pas de réponse. */
 export type IconState = 'plain' | 'on' | 'maybe' | 'off' | 'unknown'

@@ -1,5 +1,5 @@
-size 16 16
-scale 16
+﻿size 20 20
+scale 12
 palette
 . transparent
 L #b98358
@@ -10,19 +10,23 @@ t #cdbf9c
 e #1a1014
 frame f 100
 layer main
-................
-.........LLLL...
-........LMMMML..
-..LLLLLLMMMMMML.
-.LMMMMMMMMMMeMM.
-LMMMMMMMMMMMMMMm
-MMMMMMMMMMMmMMMm
-MMMMMMMMMMMmMmMm
-mMMMMMMMMMmTm.Mm
-mMMMMMMMMMmTT.Mm
-mmMmMmMmMm.tTTMm
-.mMm..mMMm..tTmm
-.mMm..mMMm...mm.
-.mMm..mMMm......
-.mmm..mmmm......
-................
+....................
+...........LLLLL....
+...........LLLLL....
+..........LMMMMMLL..
+...LLLLLLLMMMMMMMML.
+.LLMMMMMMMMMMMMeMMM.
+LMMMMMMMMMMMMMMMMMMm
+LMMMMMMMMMMMMMMMMMMm
+MMMMMMMMMMMMMMmMMMMm
+MMMMMMMMMMMMMMmMmmMm
+mMMMMMMMMMMMMmTm..Mm
+mMMMMMMMMMMMMmTT..Mm
+mMMMMMMMMMMMMmTT..Mm
+mmmMmMmmMmMmm.tTTTMm
+.mmMm...mMMmm..tTTmm
+.mmMm...mMMmm...mmm.
+.mmMm...mMMmm.......
+.mmMm...mMMmm.......
+.mmmm...mmmmm.......
+....................

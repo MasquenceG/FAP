@@ -6,6 +6,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Modifié
 
+- Icônes des membres en 20×20 (au lieu de 16×16) : elles remplissent presque tout le rond, sans changer la taille du rond. Affichées à 20 px (petit) ou 40 px (moyen et grand).
 - Icône de Quent : un joint (`joint.pxs`) à la place de la grappe de raisin. L'icône d'un membre existant est remise à jour au démarrage de l'API (`Seed`).
 
 ### Corrigé

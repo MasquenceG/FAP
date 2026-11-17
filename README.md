@@ -99,13 +99,13 @@ docker compose down
 
 ### Icônes des membres
 
-Les icônes sont des sprites 16×16 en pixel art. Leur source est un fichier texte par icône dans `web/assets-src/icons/` (un caractère par pixel), le PNG utilisé par l'appli est dans `web/public/icons/`. Après une retouche, reconstruire le PNG avec l'outil Aseprite dockerisé de la machine et le copier dans l'appli (remplace les deux `pc` par le nom de l'icône) :
+Les icônes sont des sprites 20×20 en pixel art. Leur source est un fichier texte par icône dans `web/assets-src/icons/` (un caractère par pixel), le PNG utilisé par l'appli est dans `web/public/icons/`. Après une retouche, reconstruire le PNG avec l'outil Aseprite dockerisé de la machine et le copier dans l'appli (remplace les deux `pc` par le nom de l'icône) :
 
 ```bash
 & "C:\Users\maxgo\source\claude-code\pixel-art\ase.ps1" build web\assets-src\icons\pc.pxs --out web\assets-src\icons\build; Copy-Item web\assets-src\icons\build\pc.png web\public\icons\
 ```
 
-L'appli les affiche toujours à un multiple entier de 16 px (16, 32 ou 48) pour garder des pixels nets.
+L'appli les affiche toujours à un multiple entier de 20 px (20 ou 40) pour garder des pixels nets.
 
 ### Accès
 
