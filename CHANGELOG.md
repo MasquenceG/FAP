@@ -10,7 +10,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Les écritures passent une par une (verrou Postgres) et les notifications partent après la réponse : voter n'attend plus les services de push.
 - Les relances sont déclenchées par `pg_cron`, une fois par heure à partir de 18 h.
 - Le front est servi par GitHub Pages, sous `/FAP/` ou derrière un domaine perso (`web/src/base.ts`), et déployé à chaque push sur `main`.
-- Partage : la page `/s/{jeton}` disparaît, car ni Supabase (offre gratuite) ni GitHub Pages ne servent de page HTML dynamique. Le lien partagé est `/?sondage={id}`, avec un aperçu commun à tous les sondages ; le titre et la date calée partent dans le texte du partage.
+- Partage : la page `/s/{jeton}` disparaît, car ni Supabase (offre gratuite) ni GitHub Pages ne servent de page HTML dynamique. Le lien partagé est `/?sondage={id}`, avec un aperçu commun à tous les sondages ; le titre et la date calée partent dans le texte du partage, sauf avec le bouton Messenger, qui n'accepte qu'un lien.
 - `GET /api/admin/links` renvoie la clé de chacun, et le front fabrique le lien.
 
 ### Corrigé (passage à Supabase)

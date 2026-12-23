@@ -9,7 +9,7 @@ L'outil d'organisation d'un groupe de 5 potes : Masquence, Mammouth, Rider, Quen
 - **Organiser les vacances** d'été et de ski : dates, logement, transport, checklist.
 - **Faire vivre le groupe** : les commandements FAP, anniversaires, cagnotte cadeau, roue de décision.
 
-Ce n'est pas une messagerie : le groupe garde Messenger, et l'outil y partage des liens à aperçu riche.
+Ce n'est pas une messagerie : le groupe garde Messenger, et l'outil y partage des liens à aperçu.
 
 ## Principes
 
@@ -34,7 +34,7 @@ Les versions V1 à V4 sont faites : dispos, sondages de date, notifications et r
 Un push sur `main` lance les tests puis met le front en ligne (`.github/workflows/deploy.yml`). Dans Settings > Pages, la source doit être « GitHub Actions ». Il déploie aussi l'API si le secret de dépôt `SUPABASE_ACCESS_TOKEN` existe ([créer un jeton](https://supabase.com/dashboard/account/tokens)). Sans lui, l'API se déploie à la main, depuis la racine du dépôt :
 
 ```bash
-docker run --rm -it -v "${PWD}:/app" -w /app -e SUPABASE_ACCESS_TOKEN node:22 npx -y supabase functions deploy api --project-ref ndhhurtgrjqolglqtowx --use-api
+docker run --rm -it -v "${PWD}:/app" -w /app -e SUPABASE_ACCESS_TOKEN node:22 npx -y supabase@3.8.0 functions deploy api --remote=ndhhurtgrjqolglqtowx --use-api --yes
 ```
 
 Une nouvelle migration (`supabase/migrations`) se joue à la main, avant l'API qui en dépend, dans le [SQL Editor](https://supabase.com/dashboard/project/ndhhurtgrjqolglqtowx/sql/new).

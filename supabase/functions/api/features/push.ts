@@ -30,7 +30,7 @@ export function webPushSender(subject: string): Deps['sendPush'] {
       const { endpoint, headers, body } = webpush.generateRequestDetails(
         { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
         JSON.stringify(message),
-        { vapidDetails: { subject, publicKey, privateKey }, TTL: 24 * 3600 },
+        { vapidDetails: { subject, publicKey, privateKey } },
       )
       const { 'Content-Length': _, ...rest } = headers as Record<string, string>
       const response = await fetch(endpoint, {

@@ -21,10 +21,16 @@ self.addEventListener('notificationclick', (event) => {
   const url = inApp(event.notification.data?.url || '/')
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (windows) => {
-      const open = windows[0]
+      // Sur github.io, l'origine est partagée avec d'autres sites : on ne reprend qu'une fenêtre de l'appli.
+      const open = windows.find((w) => w.url.startsWith(self.registration.scope))
       if (!open) return self.clients.openWindow(url)
-      await open.navigate(url)
-      return open.focus()
+      try {
+        await open.navigate(url)
+        return await open.focus()
+      } catch {
+        // Une page pas encore prise en charge par ce service worker refuse d'être déplacée.
+        return self.clients.openWindow(url)
+      }
     }),
   )
 })

@@ -29,7 +29,7 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 - [x] Meilleures dates à 4 ou à 3 : les créneaux les plus fournis sont présélectionnés à la création du sondage, avec le compte de présents et qui manque
 - [x] Notifications push : nouveau sondage, date calée. À valider sur de vrais téléphones, une fois l'appli déployée.
 - [x] Relance quotidienne des retardataires (18 h, une par jour au plus, à partir du lendemain du sondage) et mur de la honte
-- [x] Liens à aperçu pour Messenger. L'aperçu est le même pour tous les sondages depuis le passage à GitHub Pages, qui ne sert que des pages fixes ; le titre et la date calée partent dans le texte du partage. À valider sur Messenger.
+- [x] Liens à aperçu pour Messenger. L'aperçu est le même pour tous les sondages depuis le passage à GitHub Pages, qui ne sert que des pages fixes ; le titre et la date calée partent dans le texte du partage, sauf avec le bouton Messenger, qui n'accepte qu'un lien. À valider sur Messenger.
 - [x] Bouton « Partager dans Messenger »
 
 ## V2 — La soirée complète
