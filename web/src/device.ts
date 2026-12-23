@@ -70,7 +70,7 @@ export async function enablePush(api: Api): Promise<PushState> {
 }
 
 function sameBytes(a: ArrayBuffer | null, b: Uint8Array): boolean {
-  const bytes = new Uint8Array(a ?? 0)
+  const bytes = new Uint8Array(a ?? new ArrayBuffer(0))
   return bytes.length === b.length && bytes.every((byte, i) => byte === b[i])
 }
 
