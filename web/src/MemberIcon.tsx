@@ -1,4 +1,5 @@
 import type { Member } from './api'
+import { withBase } from './base'
 
 // Sprites 20×20 en pixel art, sources dans `web/assets-src/icons` (voir le README).
 const SPRITES = new Set(['pc', 'mammoth', 'helmet', 'joint', 'parachute'])
@@ -28,7 +29,7 @@ export function MemberIcon({
       title={name}
     >
       {SPRITES.has(icon) ? (
-        <img src={`/icons/${icon}.png`} alt="" width={SPRITE_PX[size]} height={SPRITE_PX[size]} />
+        <img src={withBase(`/icons/${icon}.png`)} alt="" width={SPRITE_PX[size]} height={SPRITE_PX[size]} />
       ) : (
         '?'
       )}

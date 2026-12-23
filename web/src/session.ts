@@ -1,3 +1,5 @@
+import { absoluteUrl } from './base'
+
 const STORAGE_KEY = 'fap.key'
 
 /**
@@ -30,4 +32,4 @@ export function saveKeyFromText(text: string): boolean {
   return true
 }
 
-export const personalLink = (key: string) => `${window.location.origin}/#k=${key}`
+export const personalLink = (key: string) => absoluteUrl(`/#k=${key}`)

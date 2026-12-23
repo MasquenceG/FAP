@@ -6,6 +6,7 @@ import { useLoad } from '../hooks'
 import { IconStack, MemberIcon } from '../MemberIcon'
 import { attendees, lockedSlot } from '../polls'
 import { Link } from '../router'
+import { personalLink } from '../session'
 import { countdown, needsMyVote } from '../trips'
 import { useSession } from '../session-context'
 import { InstallCard, NotificationsCard } from './DeviceCards'
@@ -190,7 +191,7 @@ function Links({ links }: { links: MemberLink[] }) {
   const [copied, setCopied] = useState<string | null>(null)
 
   async function copy(link: MemberLink) {
-    await navigator.clipboard.writeText(link.link)
+    await navigator.clipboard.writeText(personalLink(link.key))
     setCopied(link.name)
   }
 

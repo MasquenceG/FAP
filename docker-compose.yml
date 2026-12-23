@@ -2,30 +2,42 @@
 name: fap
 
 services:
-  api:
-    image: mcr.microsoft.com/dotnet/sdk:10.0
-    working_dir: /src/Fap.Api
-    command: dotnet watch run
+  # Les migrations sont jouées à la création du volume : après un changement, `docker compose down -v`.
+  db:
+    image: postgres:17
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__Fap: Data Source=/data/fap.db
-      App__PublicUrl: http://localhost:5173
-      # Le dépôt est monté depuis Windows : les événements de fichiers ne passent pas.
-      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+      POSTGRES_PASSWORD: postgres
     volumes:
-      - ./api:/src
-      - nuget:/root/.nuget/packages
-      - data:/data
+      - ./supabase/migrations:/docker-entrypoint-initdb.d:ro
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      # Par TCP : pendant les migrations, Postgres n'écoute que sur son socket.
+      test: pg_isready -U postgres -h 127.0.0.1
+      interval: 2s
+      retries: 30
+
+  api:
+    image: denoland/deno:2
+    working_dir: /app
+    command: run -A supabase/functions/api/index.ts
+    environment:
+      SUPABASE_DB_URL: postgres://postgres:postgres@db:5432/postgres
+      TEST_DATABASE_URL: postgres://postgres:postgres@db:5432/postgres
+    volumes:
+      - ./supabase:/app/supabase:ro
+      - deno:/deno-dir
     ports:
-      - "8080:8080"
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
 
   web:
     image: node:22-alpine
     working_dir: /app
     command: sh -c "npm install && npm run dev"
     environment:
-      API_PROXY_TARGET: http://api:8080
+      API_PROXY_TARGET: http://api:8000
     volumes:
       - ./web:/app
       - node_modules:/app/node_modules
@@ -35,6 +47,6 @@ services:
       - api
 
 volumes:
-  nuget:
-  data:
+  db:
+  deno:
   node_modules:

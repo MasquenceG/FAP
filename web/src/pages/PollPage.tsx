@@ -7,6 +7,7 @@ import { IconRow, MemberIcon } from '../MemberIcon'
 import { attendees, bestSlot, lockedSlot, MIN_ATTENDEES, voteState } from '../polls'
 import { navigate } from '../router'
 import { useSession } from '../session-context'
+import { shareText, shareUrl } from '../share'
 import { SoireeCards } from './SoireeCards'
 
 const ANSWERS: { answer: Answer; label: string; className: string }[] = [
@@ -112,16 +113,17 @@ export function PollPage({ id }: { id: number }) {
   )
 }
 
-/** Le lien partagé affiche un aperçu du sondage dans la conversation, puis ouvre l'appli. */
+/** Le lien partagé affiche un aperçu de l'appli dans la conversation, puis ouvre le sondage. */
 function Share({ poll }: { poll: Poll }) {
   const [copied, setCopied] = useState(false)
+  const url = shareUrl(poll.id)
 
   async function shareElsewhere() {
     if (navigator.share) {
       // L'utilisateur peut refermer la feuille de partage : ce n'est pas une erreur.
-      await navigator.share({ title: poll.title, url: poll.shareUrl }).catch(() => {})
+      await navigator.share({ title: poll.title, text: shareText(poll), url }).catch(() => {})
     } else {
-      await navigator.clipboard.writeText(poll.shareUrl)
+      await navigator.clipboard.writeText(`${shareText(poll)} ${url}`)
       setCopied(true)
     }
   }
@@ -129,7 +131,7 @@ function Share({ poll }: { poll: Poll }) {
   return (
     <div className="row">
       {isMobile() && (
-        <a className="button button--messenger" href={`fb-messenger://share/?link=${encodeURIComponent(poll.shareUrl)}`}>
+        <a className="button button--messenger" href={`fb-messenger://share/?link=${encodeURIComponent(url)}`}>
           Partager dans Messenger
         </a>
       )}

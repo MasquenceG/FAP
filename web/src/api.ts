@@ -8,7 +8,8 @@ export interface Member {
 export interface MemberLink {
   name: string
   icon: string
-  link: string
+  /** La clé que porte son lien personnel. */
+  key: string
 }
 
 export type Availability = 'unknown' | 'free' | 'busy'
@@ -40,12 +41,12 @@ export interface PollSlot extends SlotRef {
   myAvailability: Availability
 }
 
-/** La fiche Â« chez moi Â» d'un membre. */
+/** La fiche « chez moi » d'un membre. */
 export interface Place {
   memberId: number
   name: string
   address: string
-  /** Couchages en plus du lit de l'hÃ´te. */
+  /** Couchages en plus du lit de l'hôte. */
   beds: number
   parking: string
 }
@@ -79,11 +80,9 @@ export interface Poll {
   missingMemberIds: number[]
   canManage: boolean
   createdAtUtc: string
-  /** Lien public Ã  partager : Messenger en tire un aperÃ§u, puis il renvoie vers l'appli. */
-  shareUrl: string
-  /** Chez qui Ã§a se passe, une fois la date calÃ©e. */
+  /** Chez qui ça se passe, une fois la date calée. */
   hostId: number | null
-  /** Celui qui a reÃ§u le moins rÃ©cemment parmi les prÃ©sents. */
+  /** Celui qui a reçu le moins récemment parmi les présents. */
   suggestedHostId: number | null
   guests: { memberId: number; count: number }[]
   items: EventItem[]
@@ -123,7 +122,7 @@ export interface TripOption {
   note: string | null
   /** Ceux qui partent et qui approuvent. */
   approvedBy: number[]
-  /** Pour un logement : prix total divisÃ© par ceux qui partent, invitÃ©s compris. */
+  /** Pour un logement : prix total divisé par ceux qui partent, invités compris. */
   pricePerPerson: number | null
 }
 
@@ -230,7 +229,7 @@ export interface Gift {
 
 export class UnauthorizedError extends Error {}
 
-// Vide en dev (le serveur Vite relaie /api), URL de l'API en production.
+// Vide en dev (le serveur Vite relaie /api), adresse des Edge Functions en production (voir .env.production).
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 
 async function request<T>(key: string, method: string, path: string, body?: unknown): Promise<T> {
@@ -242,7 +241,7 @@ async function request<T>(key: string, method: string, path: string, body?: unkn
   if (response.status === 401) throw new UnauthorizedError()
   if (!response.ok) {
     const problem = (await response.json().catch(() => null)) as { error?: string } | null
-    throw new Error(problem?.error ?? `L'API a rÃ©pondu ${response.status}`)
+    throw new Error(problem?.error ?? `L'API a répondu ${response.status}`)
   }
   return (response.status === 204 ? undefined : await response.json()) as T
 }

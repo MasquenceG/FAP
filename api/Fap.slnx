@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="Fap.Api.Tests/Fap.Api.Tests.csproj" />
-  <Project Path="Fap.Api/Fap.Api.csproj" />
-</Solution>

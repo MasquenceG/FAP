@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { withBase } from '../base'
 import { GroupHeader } from '../GroupHeader'
 import { MemberIcon } from '../MemberIcon'
 import { useSession } from '../session-context'
@@ -169,7 +170,7 @@ function Slice({ choice, index, count }: { choice: Choice; index: number; count:
       </text>
       {choice.icon && (
         <image
-          href={`/icons/${choice.icon}.png`}
+          href={withBase(`/icons/${choice.icon}.png`)}
           x={icon.x - 10}
           y={icon.y - 10}
           width={20}

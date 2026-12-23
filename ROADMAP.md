@@ -9,7 +9,8 @@ Issue du brainstorm clos le 2026-11-12 ([BRAINSTORM.md](BRAINSTORM.md)). Chaque 
 - [x] Les 5 membres seedés en base, avec leur icône et leur lien personnel
 - [x] Image de production de l'API et infrastructure Bicep (validée, pas encore déployée)
 - [x] Premier déploiement sur Azure (2026-11-14, `infra/deploy.ps1`)
-- [ ] Déploiement automatique à chaque changement sur `main`
+- [x] Passage d'Azure à Supabase (API, base) et GitHub Pages (front), pour ne plus rien payer (2026-12-23)
+- [x] Déploiement automatique à chaque changement sur `main` (`.github/workflows/deploy.yml`). À valider au premier push sur `main`.
 
 ## V1 — Les dates
 
@@ -28,7 +29,7 @@ Objectif : régler le problème n°1, trouver une date selon les dispos.
 - [x] Meilleures dates à 4 ou à 3 : les créneaux les plus fournis sont présélectionnés à la création du sondage, avec le compte de présents et qui manque
 - [x] Notifications push : nouveau sondage, date calée. À valider sur de vrais téléphones, une fois l'appli déployée.
 - [x] Relance quotidienne des retardataires (18 h, une par jour au plus, à partir du lendemain du sondage) et mur de la honte
-- [x] Liens à aperçu riche pour Messenger (titre, date, état des votes). À valider avec une URL publique.
+- [x] Liens à aperçu pour Messenger. L'aperçu est le même pour tous les sondages depuis le passage à GitHub Pages, qui ne sert que des pages fixes ; le titre et la date calée partent dans le texte du partage. À valider sur Messenger.
 - [x] Bouton « Partager dans Messenger »
 
 ## V2 — La soirée complète
@@ -67,10 +68,10 @@ Messagerie, bot Messenger non officiel, dépenses partagées façon Tricount, to
 
 ## Stack
 
-Validée le 2026-11-13.
+Validée le 2026-11-13, backend et hébergement changés le 2026-12-23 pour rester gratuits.
 
-- **Front** : React + TypeScript + Vite, en PWA, hébergé sur Azure Static Web Apps.
-- **API** : ASP.NET Core .NET 10, hébergée sur Azure Container Apps, une seule réplique.
-- **Base** : SQLite avec EF Core, sur un volume Azure Files.
-- **Infra** : Bicep.
+- **Front** : React + TypeScript + Vite, en PWA, hébergé sur GitHub Pages.
+- **API** : TypeScript sur Deno avec Hono, une seule Edge Function Supabase.
+- **Base** : Postgres de Supabase, schéma `fap`.
+- **Relances** : `pg_cron` et `pg_net`, qui appellent l'API en soirée.
 - **Notifications** : Web Push VAPID.

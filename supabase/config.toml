@@ -1,0 +1,5 @@
+project_id = "ndhhurtgrjqolglqtowx"
+
+[functions.api]
+# L'API identifie elle-même les membres par la clé de leur lien personnel (en-tête X-Fap-Key).
+verify_jwt = false

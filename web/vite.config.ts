@@ -3,23 +3,21 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // En local, le serveur Vite relaie vers l'API tout ce qui lui appartient.
-const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:8080'
-// `xfwd` transmet l'hôte d'origine : l'API s'en sert pour fabriquer les liens de partage.
-const proxy = {
-  '/api': { target: apiTarget, xfwd: true },
-  // Expression régulière : `/s` tout court attraperait aussi `/sondages` et `/src`.
-  '^/s/': { target: apiTarget, xfwd: true },
-}
+const proxy = { '/api': { target: process.env.API_PROXY_TARGET ?? 'http://localhost:8000' } }
+
+// Donnés par le workflow de déploiement : le sous-dossier du site, et son adresse complète pour l'aperçu Messenger.
+const base = `${process.env.BASE_PATH ?? ''}/`
+process.env.VITE_PUBLIC_URL ??= base
 
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
-        importScripts: ['/push-sw.js'],
-        // Ces chemins appartiennent à l'API : le service worker ne doit pas y répondre avec l'appli.
-        navigateFallbackDenylist: [/^\/api\//, /^\/s\//],
+        // Relatif au service worker généré, qui est dans le même dossier.
+        importScripts: ['push-sw.js'],
       },
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'logo.svg', 'icons/*.png'],
       manifest: {
@@ -28,7 +26,8 @@ export default defineConfig({
         description: "L'outil d'organisation de la FAP",
         lang: 'fr',
         display: 'standalone',
-        start_url: '/',
+        start_url: base,
+        scope: base,
         background_color: '#1c1220',
         theme_color: '#1c1220',
         icons: [
