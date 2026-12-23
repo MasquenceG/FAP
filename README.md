@@ -27,7 +27,7 @@ Les versions V1 à V4 sont faites : dispos, sondages de date, notifications et r
 
 ## En ligne
 
-- Front : GitHub Pages, https://masquenceg.github.io/FAP/
+- Front : GitHub Pages, https://fap.masquence.fr
 - API : Edge Function Supabase `api`, https://ndhhurtgrjqolglqtowx.supabase.co/functions/v1/api
 - Base : Postgres du même projet Supabase, schéma `fap`
 
@@ -42,7 +42,7 @@ Une nouvelle migration (`supabase/migrations`) se joue à la main, avant l'API q
 Afficher ton lien personnel d'admin, dans ce même SQL Editor (il donne accès aux liens des quatre autres) :
 
 ```sql
-select 'https://masquenceg.github.io/FAP/#k=' || access_key from fap.members where is_admin;
+select 'https://fap.masquence.fr/#k=' || access_key from fap.members where is_admin;
 ```
 
 Révoquer le lien d'un membre, s'il a fuité :
@@ -51,7 +51,7 @@ Révoquer le lien d'un membre, s'il a fuité :
 update fap.members set access_key = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') where name = 'Rider';
 ```
 
-Domaine perso : le déclarer dans Settings > Pages, puis faire pointer son CNAME vers `masquenceg.github.io` et relancer le workflow. Le front s'adapte seul, mais chacun doit rouvrir son lien personnel et réactiver ses notifications à la nouvelle adresse.
+Domaine perso : `fap.masquence.fr` est déclaré dans Settings > Pages, et son CNAME pointe vers `masquenceg.github.io`. « Enforce HTTPS » doit y être coché : sans HTTPS, ni installation ni notifications. Si l'adresse change, relancer le workflow ; chacun doit alors rouvrir son lien personnel et réactiver ses notifications.
 
 ### Rester dans l'offre gratuite
 

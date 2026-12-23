@@ -46,6 +46,11 @@ export async function syncPush(api: Api): Promise<PushState> {
   if (Notification.permission === 'denied') return 'blocked'
   const subscription = await worker.pushManager.getSubscription()
   if (!subscription) return 'off'
+  // Un abonnement fait pour d'autres clés (l'ancien serveur, à la même adresse) ne recevra jamais rien : on repart de zéro.
+  if (!sameBytes(subscription.options.applicationServerKey, fromBase64Url(await api.pushKey()))) {
+    await subscription.unsubscribe()
+    return 'off'
+  }
   await api.subscribePush(subscription.toJSON())
   return 'on'
 }
@@ -62,6 +67,11 @@ export async function enablePush(api: Api): Promise<PushState> {
   })
   await api.subscribePush(subscription.toJSON())
   return 'on'
+}
+
+function sameBytes(a: ArrayBuffer | null, b: Uint8Array): boolean {
+  const bytes = new Uint8Array(a ?? 0)
+  return bytes.length === b.length && bytes.every((byte, i) => byte === b[i])
 }
 
 function fromBase64Url(value: string): Uint8Array<ArrayBuffer> {

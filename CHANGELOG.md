@@ -9,12 +9,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - L'API .NET sur Azure est réécrite en TypeScript dans une Edge Function Supabase, avec le même contrat HTTP. La base SQLite devient un schéma Postgres `fap`, fermé à la Data API. Les données d'Azure ne sont pas reprises : chacun reçoit un nouveau lien personnel et réactive ses notifications.
 - Les écritures passent une par une (verrou Postgres) et les notifications partent après la réponse : voter n'attend plus les services de push.
 - Les relances sont déclenchées par `pg_cron`, une fois par heure à partir de 18 h.
-- Le front est servi par GitHub Pages, sous `/FAP/` ou derrière un domaine perso (`web/src/base.ts`), et déployé à chaque push sur `main`.
+- Le front est servi par GitHub Pages, sur https://fap.masquence.fr, ou sous `/FAP/` sans domaine perso (`web/src/base.ts`), et déployé à chaque push sur `main`.
 - Partage : la page `/s/{jeton}` disparaît, car ni Supabase (offre gratuite) ni GitHub Pages ne servent de page HTML dynamique. Le lien partagé est `/?sondage={id}`, avec un aperçu commun à tous les sondages ; le titre et la date calée partent dans le texte du partage, sauf avec le bouton Messenger, qui n'accepte qu'un lien.
 - `GET /api/admin/links` renvoie la clé de chacun, et le front fabrique le lien.
 
 ### Corrigé (passage à Supabase)
 
+- Un appareil abonné aux notifications de l'ancien serveur le détecte et propose de les réactiver, au lieu de se croire abonné.
 - Le message affiché quand l'API tombe avait ses accents abîmés (`web/src/api.ts`).
 
 ### Retiré (passage à Supabase)
