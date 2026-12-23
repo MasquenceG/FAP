@@ -39,7 +39,7 @@ Deno.test('Envoi Web Push', async (t) => {
     const [{ method, path, headers, body }] = received
     assertEquals([method, path], ['POST', '/abonne'])
     assertEquals(headers.get('content-encoding'), 'aes128gcm')
-    assertEquals(headers.get('ttl'), '86400')
+    assertEquals(headers.get('ttl'), '2419200')
     assert(headers.get('authorization')!.startsWith('vapid t='))
     assert(headers.get('authorization')!.includes(`k=${vapid.publicKey}`))
     assert(!new TextDecoder().decode(body).includes('Raclette'))
